@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Vanguard AI | Investigation Workspace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c7c4d7;
+            border-radius: 10px;
+        }
+        .rounded-pill { border-radius: 9999px; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#6063ee",
+                        "tertiary": "#904900",
+                        "primary-fixed-dim": "#c0c1ff",
+                        "on-tertiary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "on-secondary": "#ffffff",
+                        "on-surface-variant": "#464554",
+                        "tertiary-fixed": "#ffdcc5",
+                        "tertiary-container": "#b55d00",
+                        "secondary": "#6b38d4",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "secondary-fixed": "#e9ddff",
+                        "on-tertiary-container": "#fffbff",
+                        "on-primary-container": "#fffbff",
+                        "on-secondary-fixed": "#23005c",
+                        "surface-bright": "#f9f9ff",
+                        "tertiary-fixed-dim": "#ffb783",
+                        "on-error-container": "#93000a",
+                        "error-container": "#ffdad6",
+                        "surface-container": "#e7eefe",
+                        "on-primary": "#ffffff",
+                        "surface-container-highest": "#dce2f3",
+                        "primary-fixed": "#e1e0ff",
+                        "primary": "#4648d4",
+                        "outline": "#767586",
+                        "on-secondary-fixed-variant": "#5516be",
+                        "outline-variant": "#c7c4d7",
+                        "inverse-primary": "#c0c1ff",
+                        "surface-tint": "#494bd6",
+                        "inverse-on-surface": "#ebf1ff",
+                        "surface-container-low": "#f0f3ff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#e2e8f8",
+                        "on-background": "#151c27",
+                        "on-primary-fixed-variant": "#2f2ebe",
+                        "surface-dim": "#d3daea",
+                        "on-error": "#ffffff",
+                        "surface": "#f9f9ff",
+                        "on-primary-fixed": "#07006c",
+                        "background": "#f9f9ff",
+                        "on-surface": "#151c27",
+                        "secondary-container": "#8455ef",
+                        "on-tertiary-fixed": "#301400",
+                        "surface-variant": "#dce2f3",
+                        "on-tertiary-fixed-variant": "#703700",
+                        "inverse-surface": "#2a313d",
+                        "on-secondary-container": "#fffbff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "xs": "4px",
+                        "base": "4px",
+                        "md": "16px",
+                        "3xl": "64px",
+                        "gutter": "24px",
+                        "xl": "32px",
+                        "2xl": "48px",
+                        "lg": "24px",
+                        "margin-desktop": "40px",
+                        "sm": "8px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"], "label-md": ["Inter"], "body-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"], "display": ["Inter"], "headline-lg": ["Inter"],
+                        "body-sm": ["Inter"], "headline-md": ["Inter"], "label-sm": ["Inter"],
+                        "headline": ["Inter"], "label": ["Inter"], "body": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "display": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface-bright text-on-surface font-body-md overflow-hidden">
+<!-- Navigation Rail -->
+<nav class="w-20 h-screen fixed left-0 top-0 bg-surface-container-high shadow-sm flex flex-col items-center py-lg gap-md z-50">
+<div class="mb-xl">
+<span class="material-symbols-outlined text-primary text-3xl">security</span>
+</div>
+<!-- Investigations (Active) -->
+<button class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-xl w-12 h-12 transition-all scale-95 active:scale-90 shadow-md" title="Investigations">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">security</span>
+</button>
+<span class="font-label-sm text-label-sm text-primary -mt-1 mb-2">Analysis</span>
+<!-- Other Tabs -->
+<div class="flex flex-col items-center gap-6 mt-4">
+<button class="flex flex-col items-center justify-center text-on-surface-variant w-12 h-12 hover:bg-surface-container transition-all rounded-xl" title="Reports">
+<span class="material-symbols-outlined">assessment</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant w-12 h-12 hover:bg-surface-container transition-all rounded-xl" title="Saved Sessions">
+<span class="material-symbols-outlined">bookmarks</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant w-12 h-12 hover:bg-surface-container transition-all rounded-xl" title="History">
+<span class="material-symbols-outlined">history</span>
+</button>
+</div>
+<div class="mt-auto">
+<button class="flex flex-col items-center justify-center text-on-surface-variant w-12 h-12 hover:bg-surface-container transition-all rounded-xl" title="Settings">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</nav>
+<!-- Top App Bar -->
+<header class="fixed top-0 left-20 right-0 h-16 bg-surface border-b border-outline-variant flex justify-between items-center px-lg z-40">
+<div class="flex items-center gap-md">
+<h1 class="font-headline-md text-headline-md font-bold text-primary">Vanguard AI</h1>
+<div class="h-6 w-[1px] bg-outline-variant mx-sm"></div>
+<div class="flex gap-md">
+<a class="font-label-md text-label-md text-primary font-bold border-b-2 border-primary pb-1" href="#">Elastic</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors pb-1" href="#">Wazuh</a>
+</div>
+</div>
+<div class="flex items-center gap-lg">
+<div class="flex items-center bg-surface-container-low border border-outline-variant/30 rounded-full px-md py-1 gap-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span class="text-on-surface-variant">Connection Status: Healthy</span>
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
+</button>
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPdbcvwHpc9NnIGq9UPsK2SpFOM6lALR_FoFJ4ofqh-Yx60LWu7y6iIpYnpjOReGcn5aXpPvmBNg2ojR6WCrsnFea4-39MezW_Q_0Pbol1EhznSklFmyfLdKuDshHGUXLdQHbFNbaJhBV0UngRiS9eB5HaSYK0OeQKk7aAs33MAFN8TiGlYrTsHT0OzxTxQdiwFYOHIqGPqTnOK0--AjNauQZyPpoE3Y4ji6IIjKJROLD4n7GpBICW"/>
+</div>
+</div>
+</header>
+<!-- Main Workspace Container -->
+<main class="ml-20 mt-16 flex h-[calc(100vh-64px)] overflow-hidden">
+<!-- Left Column: Main Workspace -->
+<section class="flex-1 overflow-y-auto p-lg custom-scrollbar">
+<div class="max-w-6xl mx-auto space-y-lg">
+<!-- Conversation Panel -->
+<div class="bg-surface rounded-xl p-lg shadow-sm border border-outline-variant animate-fade-in">
+<div class="flex items-center gap-sm mb-md">
+<span class="material-symbols-outlined text-primary">auto_awesome</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Vanguard Assistant</h2>
+</div>
+<div class="space-y-lg mb-lg">
+<div class="flex justify-end">
+<div class="bg-primary text-on-primary px-md py-sm rounded-2xl rounded-tr-none max-w-[80%] shadow-sm">
+<p class="font-body-md">Show failed VPN logins from yesterday</p>
+</div>
+</div>
+<div class="flex justify-start gap-md">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-on-secondary-container">robot_2</span>
+</div>
+<div class="space-y-md flex-1 bg-surface-container-low p-md rounded-2xl rounded-tl-none border border-outline-variant/30">
+<p class="font-body-md text-on-surface">I found <span class="font-bold text-primary">124 failed VPN logins</span> across the fleet. The majority appear to be targeted at the edge gateway in Dublin. Here is the breakdown:</p>
+<div class="flex flex-wrap gap-sm">
+<span class="bg-surface-container-high px-sm py-1 rounded-lg text-label-sm font-medium border border-outline-variant/50">Geo: Ireland (82)</span>
+<span class="bg-surface-container-high px-sm py-1 rounded-lg text-label-sm font-medium border border-outline-variant/50">User: admin (44)</span>
+<span class="bg-surface-container-high px-sm py-1 rounded-lg text-label-sm font-medium border border-outline-variant/50">Auth: RADIUS (124)</span>
+</div>
+<!-- Small Bar Chart Simulation -->
+<div class="h-24 w-full flex items-end gap-2 px-4 border-b border-outline-variant pt-4">
+<div class="bg-primary-fixed-dim w-full h-[30%] rounded-t-md opacity-70"></div>
+<div class="bg-primary-fixed-dim w-full h-[45%] rounded-t-md opacity-70"></div>
+<div class="bg-primary-fixed-dim w-full h-[20%] rounded-t-md opacity-70"></div>
+<div class="bg-primary w-full h-[90%] rounded-t-md"></div>
+<div class="bg-primary-fixed-dim w-full h-[55%] rounded-t-md opacity-70"></div>
+<div class="bg-primary-fixed-dim w-full h-[40%] rounded-t-md opacity-70"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex gap-sm">
+<input class="flex-1 bg-surface-container-low border border-outline-variant rounded-pill px-lg py-sm focus:ring-2 focus:ring-primary focus:outline-none placeholder:text-on-surface-variant/60" placeholder="Ask a follow-up or investigate a specific IP..." type="text"/>
+<button class="bg-primary text-on-primary px-lg py-sm rounded-pill font-label-md flex items-center gap-sm hover:opacity-90 transition-all shadow-sm">
+                            Send <span class="material-symbols-outlined text-sm">send</span>
+</button>
+</div>
+</div>
+<!-- Bento Grid: Insights Cards -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-lg">
+<div class="bg-surface p-lg rounded-xl shadow-sm border border-outline-variant flex flex-col items-center justify-center text-center">
+<span class="text-label-sm text-on-surface-variant uppercase tracking-widest mb-xs">Total Alerts</span>
+<span class="text-headline-md font-bold text-primary">124</span>
+</div>
+<div class="bg-surface p-lg rounded-xl shadow-sm border border-outline-variant flex flex-col items-center justify-center text-center">
+<span class="text-label-sm text-on-surface-variant uppercase tracking-widest mb-xs">Critical</span>
+<span class="text-headline-md font-bold text-error">12</span>
+</div>
+<div class="bg-surface p-lg rounded-xl shadow-sm border border-outline-variant flex flex-col items-center justify-center text-center">
+<span class="text-label-sm text-on-surface-variant uppercase tracking-widest mb-xs">Affected Hosts</span>
+<span class="text-headline-md font-bold text-on-surface">8</span>
+</div>
+<div class="bg-surface p-lg rounded-xl shadow-sm border border-outline-variant flex flex-col items-center justify-center text-center">
+<span class="text-label-sm text-on-surface-variant uppercase tracking-widest mb-xs">Top Source IP</span>
+<span class="text-label-md font-bold text-secondary">192.168.1.50</span>
+</div>
+</div>
+<!-- Visualization Area -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-lg">
+<div class="bg-surface p-lg rounded-xl shadow-sm border border-outline-variant">
+<div class="flex justify-between items-center mb-lg">
+<h3 class="font-headline-md text-lg text-on-surface">Alerts over Time</h3>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container rounded-full">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<div class="h-48 w-full relative">
+<!-- SVG Chart Simulation -->
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 400 100">
+<path d="M0,80 Q50,70 80,40 T160,50 T240,20 T320,60 T400,30" fill="none" stroke="#4648d4" stroke-linecap="round" stroke-width="3"></path>
+<path d="M0,80 Q50,70 80,40 T160,50 T240,20 T320,60 T400,30 V100 H0 Z" fill="url(#gradient-chart)" opacity="0.15"></path>
+<defs>
+<lineargradient id="gradient-chart" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#4648d4"></stop>
+<stop offset="100%" stop-color="transparent"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+</div>
+<div class="bg-surface p-lg rounded-xl shadow-sm border border-outline-variant">
+<div class="flex justify-between items-center mb-lg">
+<h3 class="font-headline-md text-lg text-on-surface">Severity Distribution</h3>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container rounded-full">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<div class="flex items-center justify-around h-48">
+<div class="relative w-32 h-32">
+<svg class="w-full h-full rotate-[-90deg]" viewbox="0 0 36 36">
+<circle cx="18" cy="18" fill="transparent" r="15.915" stroke="#e2e8f8" stroke-width="3"></circle>
+<circle cx="18" cy="18" fill="transparent" r="15.915" stroke="#ba1a1a" stroke-dasharray="25 75" stroke-dashoffset="0" stroke-width="3"></circle>
+<circle cx="18" cy="18" fill="transparent" r="15.915" stroke="#4648d4" stroke-dasharray="45 55" stroke-dashoffset="-25" stroke-width="3"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-headline-md font-bold text-on-surface">124</span>
+<span class="text-[8px] font-bold uppercase text-on-surface-variant">Events</span>
+</div>
+</div>
+<div class="space-y-md">
+<div class="flex items-center gap-sm">
+<span class="w-3 h-3 rounded-full bg-error"></span>
+<span class="text-label-sm font-medium">Critical (25%)</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="text-label-sm font-medium">High (45%)</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="w-3 h-3 rounded-full bg-outline-variant"></span>
+<span class="text-label-sm font-medium">Medium (30%)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Result Table -->
+<div class="bg-surface rounded-xl shadow-sm border border-outline-variant overflow-hidden">
+<div class="px-lg py-md bg-surface border-b border-outline-variant flex justify-between items-center">
+<h3 class="font-headline-md text-lg text-on-surface">Security Events Detailed View</h3>
+<div class="flex gap-md">
+<button class="flex items-center gap-xs text-on-surface-variant hover:text-primary transition-colors font-label-sm">
+<span class="material-symbols-outlined text-sm">filter_list</span> Filter
+                            </button>
+<button class="flex items-center gap-xs text-on-surface-variant hover:text-primary transition-colors font-label-sm">
+<span class="material-symbols-outlined text-sm">download</span> Export
+                            </button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-md">
+<thead class="bg-surface-container-low border-b border-outline-variant text-on-surface-variant">
+<tr>
+<th class="px-lg py-3 font-label-sm uppercase tracking-wider">Timestamp</th>
+<th class="px-lg py-3 font-label-sm uppercase tracking-wider">Severity</th>
+<th class="px-lg py-3 font-label-sm uppercase tracking-wider">Host</th>
+<th class="px-lg py-3 font-label-sm uppercase tracking-wider">User</th>
+<th class="px-lg py-3 font-label-sm uppercase tracking-wider">Event</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30">
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group">
+<td class="px-lg py-md text-label-sm text-on-surface-variant">2023-10-24 14:22:10</td>
+<td class="px-lg py-md">
+<span class="bg-error-container text-on-error-container px-2 py-0.5 rounded text-[10px] font-bold uppercase border border-error/20">Critical</span>
+</td>
+<td class="px-lg py-md text-on-surface">Edge-GW-Dublin</td>
+<td class="px-lg py-md text-secondary font-semibold">admin</td>
+<td class="px-lg py-md text-on-surface-variant group-hover:text-on-surface transition-colors">Failed SSH login - Password brute force detected</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group">
+<td class="px-lg py-md text-label-sm text-on-surface-variant">2023-10-24 14:21:45</td>
+<td class="px-lg py-md">
+<span class="bg-primary-fixed text-on-primary-fixed-variant px-2 py-0.5 rounded text-[10px] font-bold uppercase border border-primary/20">High</span>
+</td>
+<td class="px-lg py-md text-on-surface">DB-Prod-01</td>
+<td class="px-lg py-md text-secondary font-semibold">svc_sync</td>
+<td class="px-lg py-md text-on-surface-variant group-hover:text-on-surface transition-colors">Unauthorized database schema modification attempt</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group">
+<td class="px-lg py-md text-label-sm text-on-surface-variant">2023-10-24 14:20:02</td>
+<td class="px-lg py-md">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2 py-0.5 rounded text-[10px] font-bold uppercase border border-tertiary/20">Medium</span>
+</td>
+<td class="px-lg py-md text-on-surface">WS-7721</td>
+<td class="px-lg py-md text-secondary font-semibold">j.doe</td>
+<td class="px-lg py-md text-on-surface-variant group-hover:text-on-surface transition-colors">New process execution from %TEMP% directory</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="h-24"></div> <!-- Padding for FAB -->
+</div>
+</section>
+<!-- Right Panel: Collapsible Context -->
+<aside class="w-80 h-full bg-surface border-l border-outline-variant flex flex-col shrink-0 transition-all duration-300" id="right-panel">
+<div class="p-md border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<span class="font-headline-md text-base text-on-surface">Analysis Context</span>
+<button class="w-8 h-8 flex items-center justify-center hover:bg-surface-container rounded-full" onclick="toggleRightPanel()">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+<div class="flex border-b border-outline-variant bg-surface-container-low">
+<button class="flex-1 py-3 text-label-sm font-bold text-primary border-b-2 border-primary">Query</button>
+<button class="flex-1 py-3 text-label-sm font-medium text-on-surface-variant hover:bg-surface-container">Schema</button>
+<button class="flex-1 py-3 text-label-sm font-medium text-on-surface-variant hover:bg-surface-container">AI Logic</button>
+</div>
+<div class="flex-1 overflow-y-auto p-md custom-scrollbar space-y-lg">
+<div>
+<h4 class="text-label-sm uppercase tracking-widest text-on-surface-variant mb-sm font-bold">Generated DSL</h4>
+<div class="bg-inverse-surface text-inverse-on-surface p-md rounded-lg font-mono text-xs overflow-x-auto shadow-inner">
+<pre class="whitespace-pre-wrap">GET /security-events/_search
+{
+  "query": {
+    "bool": {
+      "must": [
+        { "match": { "event.type": "failed_login" } },
+        { "match": { "provider": "vpn" } }
+      ],
+      "filter": [
+        { "range": { "@timestamp": { "gte": "now-1d/d", "lt": "now/d" } } }
+      ]
+    }
+  },
+  "aggs": {
+    "by_ip": {
+      "terms": { "field": "source.ip" }
+    }
+  }
+}</pre>
+</div>
+</div>
+<div>
+<h4 class="text-label-sm uppercase tracking-widest text-on-surface-variant mb-sm font-bold">Explanation</h4>
+<p class="font-body-md text-on-surface-variant leading-relaxed">
+                        The AI analyzed natural language "yesterday" and mapped it to a 24-hour range filter. It identified "VPN" as the provider context and "failed logins" as the specific event action within the ECSF schema.
+                    </p>
+</div>
+<div class="p-md bg-secondary-fixed text-on-secondary-fixed rounded-xl border border-secondary/20">
+<div class="flex items-center gap-sm mb-xs">
+<span class="material-symbols-outlined text-sm">lightbulb</span>
+<span class="font-bold text-label-sm">Threat Intelligence Hint</span>
+</div>
+<p class="text-[11px] leading-relaxed">The source IP 192.168.1.50 has been seen in 4 other investigations this week. Recommend blocking at perimeter.</p>
+</div>
+</div>
+</aside>
+</main>
+<!-- Floating Action Button -->
+<div class="fixed bottom-lg right-lg group">
+<div class="absolute bottom-16 right-0 mb-4 flex flex-col items-end gap-md opacity-0 pointer-events-none transition-all duration-200 translate-y-4" id="fab-menu">
+<button class="bg-surface px-md py-sm rounded-xl shadow-lg border border-outline-variant flex items-center gap-md hover:bg-surface-container-high transition-colors">
+<span class="font-label-md">New Investigation</span>
+<span class="material-symbols-outlined bg-primary-container text-on-primary-container p-2 rounded-lg">search</span>
+</button>
+<button class="bg-surface px-md py-sm rounded-xl shadow-lg border border-outline-variant flex items-center gap-md hover:bg-surface-container-high transition-colors">
+<span class="font-label-md">Generate Report</span>
+<span class="material-symbols-outlined bg-secondary-container text-on-secondary-container p-2 rounded-lg">description</span>
+</button>
+</div>
+<button class="bg-primary text-on-primary w-14 h-14 rounded-2xl shadow-xl flex items-center justify-center hover:shadow-2xl transition-all active:scale-95 hover:bg-primary/90" onclick="toggleFabMenu()">
+<span class="material-symbols-outlined text-3xl transition-transform duration-300" id="fab-icon">add</span>
+</button>
+</div>
+<script>
+        function toggleRightPanel() {
+            const panel = document.getElementById('right-panel');
+            const icon = event.currentTarget.querySelector('.material-symbols-outlined');
+            if (panel.classList.contains('w-80')) {
+                panel.classList.remove('w-80');
+                panel.classList.add('w-0', 'overflow-hidden', 'opacity-0');
+                icon.innerText = 'chevron_left';
+            } else {
+                panel.classList.add('w-80');
+                panel.classList.remove('w-0', 'overflow-hidden', 'opacity-0');
+                icon.innerText = 'chevron_right';
+            }
+        }
+
+        function toggleFabMenu() {
+            const menu = document.getElementById('fab-menu');
+            const icon = document.getElementById('fab-icon');
+            if (menu.classList.contains('opacity-0')) {
+                menu.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+                menu.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0');
+                icon.style.transform = 'rotate(45deg)';
+            } else {
+                menu.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+                menu.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Close FAB menu on outside click
+        window.addEventListener('click', (e) => {
+            const fab = document.querySelector('.group');
+            const menu = document.getElementById('fab-menu');
+            const icon = document.getElementById('fab-icon');
+            if (fab && !fab.contains(e.target) && menu.classList.contains('opacity-100')) {
+                menu.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+                menu.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        });
+    </script>
+</body></html>

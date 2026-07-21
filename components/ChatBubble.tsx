@@ -1,0 +1,4 @@
+import { BrainCircuit } from "@/components/ui/Icon";
+import type { InvestigationMessage } from "@/types";
+export interface ChatBubbleProps { message: InvestigationMessage; }
+export function ChatBubble({ message }: ChatBubbleProps) { return <div className={message.role === "user" ? "flex justify-end" : "flex gap-4"}>{message.role === "assistant" && <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-violet-500 text-white"><BrainCircuit /></div>}<div className={message.role === "user" ? "max-w-[78%] rounded-2xl rounded-br-sm bg-primary px-6 py-3 text-lg text-white" : "max-w-[90%] rounded-2xl border border-line bg-primary/5 px-6 py-5 text-lg leading-relaxed text-ink"}>{message.text}{message.chips && <div className="mt-5 flex flex-wrap gap-2">{message.chips.map((chip) => <span key={chip} className="rounded-lg border border-line bg-primary/10 px-3 py-1 text-sm font-semibold text-muted">{chip}</span>)}</div>}</div></div>; }

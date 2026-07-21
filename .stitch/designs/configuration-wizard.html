@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Vanguard AI | Investigation Workspace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .rounded-pill { border-radius: 9999px; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+
+        /* Strict Font Sizes */
+        .font-heading { font-size: 24px; line-height: 32px; font-weight: 600; font-family: 'Inter', sans-serif; }
+        .font-subheading { font-size: 16px; line-height: 24px; font-weight: 500; font-family: 'Inter', sans-serif; }
+        .font-body { font-size: 14px; line-height: 20px; font-weight: 400; font-family: 'Inter', sans-serif; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#6366f1",
+                        "secondary": "#4f46e5",
+                        "background": "#f1f5f9",
+                        "surface": "#ffffff",
+                        "surface-container": "#f8fafc",
+                        "surface-container-high": "#e2e8f0",
+                        "surface-container-low": "#ffffff",
+                        "on-surface": "#0f172a",
+                        "on-surface-variant": "#475569",
+                        "outline-variant": "#cbd5e1",
+                        "error": "#ef4444",
+                        "error-container": "#fee2e2",
+                        "on-error-container": "#991b1b",
+                        "primary-container": "#e0e7ff",
+                        "on-primary-container": "#3730a3"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.5rem",
+                        "md": "0.5rem",
+                        "lg": "0.5rem",
+                        "xl": "0.5rem",
+                        "2xl": "0.5rem",
+                    },
+                    "spacing": {
+                        "sm": "8px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "xl": "32px",
+                        "2xl": "48px",
+                        "3xl": "64px"
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body overflow-hidden">
+<!-- Navigation Rail -->
+<nav class="w-20 h-screen fixed left-0 top-0 bg-surface border-r border-outline-variant flex flex-col items-center py-xl gap-xl z-50 shadow-sm">
+<div class="mb-xl">
+<span class="material-symbols-outlined text-primary text-3xl">security</span>
+</div>
+<button class="nav-btn group flex flex-col items-center justify-center text-primary" onclick="showSection('analysis')" title="Analysis">
+<div class="w-12 h-12 rounded-lg flex items-center justify-center bg-primary text-white shadow-sm transition-all">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">analytics</span>
+</div>
+</button>
+<button class="nav-btn group flex flex-col items-center justify-center text-on-surface-variant" onclick="showSection('connections')" title="SIEM Connections">
+<div class="w-12 h-12 rounded-lg flex items-center justify-center hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined">hub</span>
+</div>
+</button>
+<button class="nav-btn group flex flex-col items-center justify-center text-on-surface-variant" onclick="showSection('ai-config')" title="AI Config">
+<div class="w-12 h-12 rounded-lg flex items-center justify-center hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined">psychology</span>
+</div>
+</button>
+<button class="nav-btn group flex flex-col items-center justify-center text-on-surface-variant" onclick="showSection('preferences')" title="User Preferences">
+<div class="w-12 h-12 rounded-lg flex items-center justify-center hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined">person</span>
+</div>
+</button>
+<div class="mt-auto">
+<button class="w-12 h-12 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</nav>
+<!-- Top App Bar -->
+<header class="fixed top-0 left-20 right-0 h-20 bg-surface border-b border-outline-variant flex justify-between items-center px-2xl z-40 shadow-sm">
+<div class="flex items-center gap-xl">
+<h1 class="font-heading text-on-surface">Vanguard AI</h1>
+<div class="h-8 w-[1px] bg-outline-variant"></div>
+<div class="flex gap-lg mt-1">
+<a class="font-subheading text-primary border-b-2 border-primary pb-2" href="#">Elastic</a>
+<a class="font-subheading text-on-surface-variant hover:text-primary transition-colors pb-2" href="#">Wazuh</a>
+</div>
+</div>
+<div class="flex items-center gap-xl">
+<div class="flex items-center bg-emerald-50 text-emerald-700 px-md py-sm rounded-full gap-sm font-body border border-emerald-200">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span>Healthy</span>
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<div class="w-10 h-10 rounded-full bg-primary-container border border-outline-variant shadow-sm overflow-hidden">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPdbcvwHpc9NnIGq9UPsK2SpFOM6lALR_FoFJ4ofqh-Yx60LWu7y6iIpYnpjOReGcn5aXpPvmBNg2ojR6WCrsnFea4-39MezW_Q_0Pbol1EhznSklFmyfLdKuDshHGUXLdQHbFNbaJhBV0UngRiS9eB5HaSYK0OeQKk7aAs33MAFN8TiGlYrTsHT0OzxTxQdiwFYOHIqGPqTnOK0--AjNauQZyPpoE3Y4ji6IIjKJROLD4n7GpBICW"/>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="ml-20 mt-20 h-[calc(100vh-80px)] overflow-hidden flex">
+<!-- Analysis Section (Existing) -->
+<section class="flex-1 overflow-y-auto p-3xl custom-scrollbar animate-fade-in" id="section-analysis">
+<div class="max-w-5xl mx-auto space-y-3xl">
+<!-- Assistant Panel -->
+<div class="bg-surface rounded-lg p-2xl shadow-sm border border-outline-variant">
+<div class="flex items-center gap-md mb-2xl border-b border-outline-variant pb-md">
+<span class="material-symbols-outlined text-primary text-3xl">auto_awesome</span>
+<h2 class="font-heading text-on-surface">Vanguard Assistant</h2>
+</div>
+<div class="space-y-2xl mb-2xl">
+<div class="flex justify-end">
+<div class="bg-primary text-white px-xl py-md rounded-lg shadow-sm font-body max-w-2xl">
+                            Show failed VPN logins from yesterday
+                        </div>
+</div>
+<div class="flex justify-start gap-lg">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center shrink-0 border border-primary/20">
+<span class="material-symbols-outlined text-primary text-xl">robot_2</span>
+</div>
+<div class="flex-1 space-y-xl bg-surface-container p-xl rounded-lg border border-outline-variant max-w-3xl">
+<p class="font-body text-on-surface">Found <span class="font-semibold text-on-surface">124 failed logins</span>. Targeted primarily at edge gateway in Dublin.</p>
+<div class="flex flex-wrap gap-sm">
+<span class="bg-surface px-md py-sm rounded-lg font-body text-sm border border-outline-variant text-on-surface-variant flex items-center gap-sm">
+<span class="material-symbols-outlined text-sm">location_on</span> Ireland (82)
+                                    </span>
+<span class="bg-surface px-md py-sm rounded-lg font-body text-sm border border-outline-variant text-on-surface-variant flex items-center gap-sm">
+<span class="material-symbols-outlined text-sm">person</span> admin (44)
+                                    </span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex gap-md mt-xl pt-xl border-t border-outline-variant">
+<input class="flex-1 bg-surface border border-outline-variant rounded-lg px-xl py-md focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none font-body shadow-sm" placeholder="Ask a follow-up..." type="text"/>
+<button class="bg-primary text-white px-2xl py-md rounded-lg font-subheading flex items-center gap-md hover:bg-secondary transition-all shadow-sm">
+                        Send <span class="material-symbols-outlined text-sm">send</span>
+</button>
+</div>
+</div>
+<!-- Insights -->
+<div class="grid grid-cols-4 gap-xl">
+<div class="bg-surface p-xl rounded-lg border border-outline-variant shadow-sm space-y-sm">
+<div class="flex items-center gap-sm text-on-surface-variant mb-md">
+<span class="material-symbols-outlined text-lg">warning</span>
+<span class="font-subheading text-sm uppercase tracking-wider font-semibold">Alerts</span>
+</div>
+<div class="font-heading text-3xl text-on-surface">124</div>
+</div>
+<div class="bg-surface p-xl rounded-lg border border-outline-variant shadow-sm space-y-sm">
+<div class="flex items-center gap-sm text-error mb-md">
+<span class="material-symbols-outlined text-lg">error</span>
+<span class="font-subheading text-sm uppercase tracking-wider font-semibold">Critical</span>
+</div>
+<div class="font-heading text-3xl text-error">12</div>
+</div>
+<div class="bg-surface p-xl rounded-lg border border-outline-variant shadow-sm space-y-sm">
+<div class="flex items-center gap-sm text-on-surface-variant mb-md">
+<span class="material-symbols-outlined text-lg">dns</span>
+<span class="font-subheading text-sm uppercase tracking-wider font-semibold">Hosts</span>
+</div>
+<div class="font-heading text-3xl text-on-surface">8</div>
+</div>
+<div class="bg-surface p-xl rounded-lg border border-outline-variant shadow-sm space-y-sm">
+<div class="flex items-center gap-sm text-on-surface-variant mb-md">
+<span class="material-symbols-outlined text-lg">router</span>
+<span class="font-subheading text-sm uppercase tracking-wider font-semibold">Source IP</span>
+</div>
+<div class="font-subheading text-lg font-mono text-primary">192.168.1.50</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SIEM Connections Section -->
+<section class="hidden flex-1 overflow-y-auto p-3xl custom-scrollbar animate-fade-in" id="section-connections">
+<div class="max-w-5xl mx-auto space-y-3xl">
+<div class="flex justify-between items-center pb-xl border-b border-outline-variant">
+<h2 class="font-heading text-on-surface">Connected SIEMs</h2>
+<button class="bg-primary text-white px-xl py-md rounded-lg font-subheading flex items-center gap-sm hover:bg-secondary transition-all shadow-sm" onclick="openWizard()">
+<span class="material-symbols-outlined">add</span> Add Connection
+                </button>
+</div>
+<div class="grid gap-xl">
+<div class="bg-surface p-2xl rounded-lg border border-outline-variant shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-xl">
+<div class="w-16 h-16 bg-primary-container border border-primary/20 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-3xl">analytics</span>
+</div>
+<div>
+<h3 class="font-subheading font-semibold text-on-surface">Production Elastic Stack</h3>
+<p class="font-body text-on-surface-variant font-mono text-sm mt-1">https://elastic.prod.corp:9200</p>
+</div>
+</div>
+<div class="flex items-center gap-2xl">
+<div class="flex items-center gap-sm font-subheading text-sm text-emerald-600 bg-emerald-50 px-md py-sm rounded-full border border-emerald-200">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Connected
+                        </div>
+<div class="flex gap-md border-l border-outline-variant pl-2xl">
+<button class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container border border-transparent hover:border-outline-variant transition-all">
+<span class="material-symbols-outlined">edit</span>
+</button>
+<button class="w-10 h-10 rounded-lg flex items-center justify-center text-error hover:bg-error-container border border-transparent hover:border-error/20 transition-all">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- AI Configuration Section -->
+<section class="hidden flex-1 overflow-y-auto p-3xl custom-scrollbar animate-fade-in" id="section-ai-config">
+<div class="max-w-4xl mx-auto space-y-3xl">
+<div class="pb-xl border-b border-outline-variant">
+<h2 class="font-heading text-on-surface">AI Configuration</h2>
+</div>
+<div class="bg-surface p-3xl rounded-lg border border-outline-variant shadow-sm space-y-2xl"><div class="grid grid-cols-2 gap-2xl"><div class="space-y-sm"><label class="font-subheading text-sm font-semibold text-on-surface">Default LLM</label><select class="w-full bg-surface border border-outline-variant rounded-lg px-md py-md font-body focus:ring-2 focus:ring-primary focus:border-primary outline-none shadow-sm"><option>GPT-4o (Standard)</option><option>Claude 3.5 Sonnet</option><option>Llama 3 (Local)</option></select></div><div class="space-y-sm"><label class="font-subheading text-sm font-semibold text-on-surface">Max Tokens</label><input class="w-full bg-surface border border-outline-variant rounded-lg px-md py-md font-body focus:ring-2 focus:ring-primary focus:border-primary outline-none shadow-sm" type="number" value="4096"/></div><div class="space-y-sm"><label class="font-subheading text-sm font-semibold text-on-surface flex justify-between">Temperature <span class="font-mono text-primary font-normal">0.7</span></label><input class="w-full accent-primary h-2 bg-outline-variant rounded-lg appearance-none cursor-pointer" max="1" min="0" step="0.1" type="range" value="0.7"/><div class="flex justify-between font-body text-xs text-on-surface-variant mt-1"><span>Precise (0.0)</span><span>Creative (1.0)</span></div></div><div class="space-y-sm"><label class="font-subheading text-sm font-semibold text-on-surface flex justify-between">Top P <span class="font-mono text-primary font-normal">0.9</span></label><input class="w-full accent-primary h-2 bg-outline-variant rounded-lg appearance-none cursor-pointer" max="1" min="0" step="0.1" type="range" value="0.9"/><div class="flex justify-between font-body text-xs text-on-surface-variant mt-1"><span>0.0</span><span>1.0</span></div></div></div><div class="space-y-sm pt-xl border-t border-outline-variant"><label class="font-subheading text-sm font-semibold text-on-surface">System Prompt</label><textarea class="w-full bg-surface border border-outline-variant rounded-lg px-md py-md font-body h-32 focus:ring-2 focus:ring-primary focus:border-primary outline-none shadow-sm" placeholder="Define the assistant's persona...">You are Vanguard AI, a specialized security analyst assistant. Your goal is to help users investigate SIEM events by generating DSL queries and explaining findings clearly.</textarea></div><div class="flex items-center justify-between p-xl bg-surface-container border border-outline-variant rounded-lg"><div><h4 class="font-subheading font-semibold text-on-surface">Enable Query Explanation</h4><p class="font-body text-sm text-on-surface-variant mt-1">AI will explain how it generated the DSL query</p></div><label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label></div></div>
+</div>
+</section>
+<!-- User Preferences Section -->
+<section class="hidden flex-1 overflow-y-auto p-3xl custom-scrollbar animate-fade-in" id="section-preferences">
+<div class="max-w-4xl mx-auto space-y-3xl">
+<div class="pb-xl border-b border-outline-variant">
+<h2 class="font-heading text-on-surface">User Preferences</h2>
+</div>
+<div class="grid gap-2xl">
+<div class="bg-surface p-2xl rounded-lg border border-outline-variant shadow-sm space-y-xl">
+<h3 class="font-subheading font-semibold text-on-surface border-b border-outline-variant pb-md">Display Settings</h3>
+<div class="grid grid-cols-2 gap-2xl pt-md">
+<div class="space-y-md">
+<label class="font-subheading text-sm font-semibold text-on-surface">Theme</label>
+<div class="flex gap-md">
+<button class="flex-1 py-md rounded-lg border-2 border-primary bg-primary-container text-primary font-semibold shadow-sm">Light</button>
+<button class="flex-1 py-md rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors shadow-sm">Dark</button>
+</div>
+</div>
+<div class="space-y-md">
+<label class="font-subheading text-sm font-semibold text-on-surface">Default Time Range</label>
+<select class="w-full bg-surface border border-outline-variant rounded-lg px-md py-md font-body focus:ring-2 focus:ring-primary focus:border-primary outline-none shadow-sm">
+<option>Last 24 Hours</option>
+<option>Last 7 Days</option>
+<option>Last 30 Days</option>
+</select>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Context Aside (Existing) -->
+<aside class="w-96 border-l border-outline-variant space-y-0 hidden lg:flex flex-col bg-surface-container shadow-sm"><div class="p-xl border-b border-outline-variant flex items-center justify-between bg-surface"><span class="font-heading text-lg text-on-surface">Analysis Context</span><button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors"><span class="material-symbols-outlined">chevron_right</span></button></div><div class="flex border-b border-outline-variant bg-surface px-lg"><button class="flex-1 py-3 font-subheading text-sm font-semibold text-primary border-b-2 border-primary">Query</button><button class="flex-1 py-3 font-subheading text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors">Schema</button><button class="flex-1 py-3 font-subheading text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors">AI Logic</button></div><div class="flex-1 overflow-y-auto p-xl custom-scrollbar space-y-xl bg-surface-container"><div class="p-xl bg-surface rounded-lg border border-outline-variant shadow-sm"><h4 class="font-subheading text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-md flex items-center gap-sm"><span class="material-symbols-outlined text-sm">code</span> Generated DSL</h4><div class="bg-slate-900 text-slate-100 p-md rounded-lg font-mono text-sm overflow-x-auto shadow-inner border border-slate-700"><pre>GET /security-events/_search
+{
+  "query": { "match": { "vpn": "failed" } }
+}</pre></div></div><div class="p-xl bg-primary-container text-on-primary-container rounded-lg border border-primary/20 shadow-sm"><div class="flex items-center gap-sm mb-sm"><span class="material-symbols-outlined text-primary">lightbulb</span><span class="font-subheading font-semibold text-primary">Threat Intelligence Hint</span></div><p class="font-body text-sm leading-relaxed text-on-surface">The source IP <span class="font-mono bg-white/50 px-1 rounded">192.168.1.50</span> has been seen in 4 other investigations this week. Recommend blocking at perimeter.</p></div></div></aside>
+</main>
+<!-- Wizard Modal -->
+<div class="fixed inset-0 bg-on-surface/40 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-xl" id="wizard-modal">
+<div class="bg-surface w-full max-w-2xl rounded-lg shadow-2xl overflow-hidden animate-fade-in border border-outline-variant">
+<div class="p-xl border-b border-outline-variant flex justify-between items-center bg-surface-container">
+<h2 class="font-heading text-xl text-on-surface">Add SIEM Connection</h2>
+<button class="text-on-surface-variant hover:text-error transition-colors w-8 h-8 flex items-center justify-center rounded-lg hover:bg-error-container" onclick="closeWizard()">
+<span class="material-symbols-outlined text-xl">close</span>
+</button>
+</div>
+<!-- Steps Indicator -->
+<div class="flex px-2xl py-lg border-b border-outline-variant bg-surface">
+<div class="flex-1 flex items-center gap-md">
+<span class="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center font-subheading font-bold shadow-sm">1</span>
+<span class="font-subheading font-semibold text-on-surface">Type</span>
+</div>
+<div class="flex-1 flex items-center gap-md opacity-50">
+<span class="w-8 h-8 rounded-lg bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center font-subheading font-bold">2</span>
+<span class="font-subheading text-on-surface-variant">Auth</span>
+</div>
+<div class="flex-1 flex items-center gap-md opacity-50">
+<span class="w-8 h-8 rounded-lg bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center font-subheading font-bold">3</span>
+<span class="font-subheading text-on-surface-variant">Verify</span>
+</div>
+<div class="flex-1 flex items-center gap-md opacity-50">
+<span class="w-8 h-8 rounded-lg bg-surface-container border border-outline-variant text-on-surface-variant flex items-center justify-center font-subheading font-bold">4</span>
+<span class="font-subheading text-on-surface-variant">Final</span>
+</div>
+</div>
+<div class="p-3xl space-y-2xl bg-surface"><div class="space-y-2xl"><div class="grid grid-cols-2 gap-xl"><div class="space-y-sm"><label class="font-subheading text-sm font-semibold text-on-surface">Server URL</label><input class="w-full bg-surface border border-outline-variant rounded-lg px-md py-md font-body focus:ring-2 focus:ring-primary focus:border-primary outline-none shadow-sm" placeholder="https://elastic.prod.corp:9200" type="text"/></div><div class="space-y-sm"><label class="font-subheading text-sm font-semibold text-on-surface">Username / API Key</label><input class="w-full bg-surface border border-outline-variant rounded-lg px-md py-md font-body focus:ring-2 focus:ring-primary focus:border-primary outline-none shadow-sm" placeholder="admin" type="text"/></div><div class="space-y-sm"><label class="font-subheading text-sm font-semibold text-on-surface">Password / Token</label><input class="w-full bg-surface border border-outline-variant rounded-lg px-md py-md font-body focus:ring-2 focus:ring-primary focus:border-primary outline-none shadow-sm" placeholder="••••••••" type="password"/></div><div class="flex items-center justify-between p-md bg-surface-container border border-outline-variant rounded-lg mt-auto"><span class="font-subheading text-sm font-semibold text-on-surface">TLS/SSL Verification</span><label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label></div></div><div class="p-xl bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between shadow-sm"><div class="flex items-center gap-md"><span class="material-symbols-outlined text-emerald-600 text-2xl">check_circle</span><div><p class="font-subheading font-semibold text-emerald-800">Connection Validated</p><p class="font-body text-sm text-emerald-600 mt-1">Elasticsearch v8.12.0 detected • 14 indices found</p></div></div><button class="text-emerald-700 font-subheading text-sm font-semibold hover:underline bg-emerald-100/50 px-md py-sm rounded-lg hover:bg-emerald-100 transition-colors">Re-test</button></div></div></div>
+<div class="p-xl bg-surface-container border-t border-outline-variant flex justify-end gap-md">
+<button class="px-2xl py-md font-subheading font-semibold text-on-surface-variant hover:bg-surface rounded-lg transition-colors border border-transparent hover:border-outline-variant" onclick="closeWizard()">Cancel</button>
+<button class="bg-primary text-white px-3xl py-md rounded-lg font-subheading font-semibold hover:bg-secondary transition-colors shadow-sm">Next Step</button>
+</div>
+</div>
+</div>
+<script>
+    function showSection(id) {
+        // Hide all sections
+        ['analysis', 'connections', 'ai-config', 'preferences'].forEach(section => {
+            document.getElementById('section-' + section).classList.add('hidden');
+        });
+        // Show target
+        document.getElementById('section-' + id).classList.remove('hidden');
+        
+        // Update Nav Active State
+        document.querySelectorAll('.nav-btn div').forEach(div => {
+            div.classList.remove('bg-primary', 'text-white', 'shadow-sm');
+            div.classList.add('hover:bg-surface-container');
+        });
+        
+        const activeBtn = document.querySelector(`[onclick="showSection('${id}')"] div`);
+        if(activeBtn) {
+            activeBtn.classList.add('bg-primary', 'text-white', 'shadow-sm');
+            activeBtn.classList.remove('hover:bg-surface-container');
+        }
+    }
+
+    function openWizard() {
+        document.getElementById('wizard-modal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeWizard() {
+        document.getElementById('wizard-modal').classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+</script>
+</body></html>

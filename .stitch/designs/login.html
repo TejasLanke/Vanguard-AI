@@ -1,0 +1,149 @@
+<!DOCTYPE html><html class="light" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Vanguard AI | Secure Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"surface-low": "#f9fafb", "on-secondary-fixed-variant": "#5516be", background: "#f9f9ff", tertiary: "#904900", "surface-tint": "#494bd6", "inverse-primary": "#c0c1ff", "surface-container-lowest": "#ffffff", "error-container": "#ffdad6", "secondary-container": "#8455ef", "tertiary-container": "#b55d00", "secondary-fixed": "#e9ddff", "inverse-on-surface": "#ebf1ff", "on-primary": "#ffffff", "surface-high": "#f3f4f6", "surface-container-low": "#f0f3ff", "on-tertiary-fixed-variant": "#703700", "on-error": "#ffffff", "border-subtle": "#e5e7eb", "on-error-container": "#93000a", "outline-variant": "#c7c4d7", "surface-container": "#e7eefe", secondary: "#6b38d4", "on-secondary-fixed": "#23005c", "on-surface": "#151c27", "on-primary-fixed-variant": "#2f2ebe", "on-tertiary-fixed": "#301400", "text-muted": "#4b5563", "on-tertiary-container": "#fffbff", "inverse-surface": "#2a313d", "on-surface-variant": "#464554", "on-tertiary": "#ffffff", outline: "#767586", "primary-fixed": "#e1e0ff", "on-primary-fixed": "#07006c", "on-secondary-container": "#fffbff", surface: "#f9f9ff", "on-background": "#151c27", "text-main": "#111827", "on-primary-container": "#fffbff", "tertiary-fixed": "#ffdcc5", "surface-dim": "#d3daea", "surface-bright": "#f9f9ff", error: "#ba1a1a", "tertiary-fixed-dim": "#ffb783", "primary-container": "#6063ee", "surface-container-highest": "#dce2f3", primary: "#4648d4", "on-secondary": "#ffffff", "secondary-fixed-dim": "#d0bcff", "surface-container-high": "#e2e8f8", "primary-fixed-dim": "#c0c1ff", "surface-variant": "#dce2f3"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {"margin-mobile": "16px", xs: "4px", base: "4px", md: "16px", "3xl": "64px", gutter: "24px", xl: "32px", "2xl": "48px", lg: "24px", "margin-desktop": "40px", sm: "8px"}, fontFamily: {"body-lg": ["Inter"], "label-md": ["Inter"], "body-md": ["Inter"], "headline-lg-mobile": ["Inter"], display: ["Inter"], "headline-lg": ["Inter"], "body-sm": ["Inter"], "headline-md": ["Inter"], "label-sm": ["Inter"], headline: ["Inter"], body: ["Inter"], label: ["Inter"]}, fontSize: {"body-lg": ["18px", {lineHeight: "28px", fontWeight: "400"}], "label-md": ["14px", {lineHeight: "20px", fontWeight: "500"}], "body-md": ["16px", {lineHeight: "24px", fontWeight: "400"}], "headline-lg-mobile": ["24px", {lineHeight: "32px", fontWeight: "600"}], display: ["48px", {lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700"}], "headline-lg": ["32px", {lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "600"}], "body-sm": ["14px", {lineHeight: "20px", fontWeight: "400"}], "headline-md": ["24px", {lineHeight: "32px", fontWeight: "600"}], "label-sm": ["12px", {lineHeight: "16px", fontWeight: "600"}]}}}};</script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .login-card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+        }
+        .filled-input-container {
+            position: relative;
+            background-color: #f0f3ff; /* surface-container-low */
+            border-radius: 0.5rem;
+            border-bottom: 1px solid #767586; /* outline */
+            transition: all 0.2s ease-in-out;
+        }
+        .filled-input-container:focus-within {
+            border-bottom: 2px solid #4648d4; /* primary */
+            background-color: #e7eefe; /* surface-container */
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col items-center justify-center">
+<!-- Main Content Container -->
+<main class="relative z-10 w-full max-w-[440px] px-gutter">
+<!-- Login Card -->
+<div class="bg-surface-container-lowest rounded-lg p-xl login-card-shadow border border-surface-container-high flex flex-col items-center">
+<!-- Branding Header -->
+<div class="mb-xl flex flex-col items-center text-center">
+<div class="w-16 h-16 bg-primary-container rounded-lg flex items-center justify-center mb-md shadow-sm relative">
+<span class="material-symbols-outlined text-[40px] text-on-primary-container" style="font-variation-settings: &quot;FILL&quot; 1;">
+                    shield
+                </span>
+<div class="absolute">
+<span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &quot;FILL&quot; 1;">
+                        bolt
+                    </span>
+</div>
+</div>
+<h1 class="text-headline-md text-on-surface mb-xs">Welcome back, Analyst</h1>
+<p class="text-body-md text-on-surface-variant">Sign in to access your security workspace</p>
+</div>
+<!-- Form -->
+<form class="w-full space-y-lg" onsubmit="return false;">
+<!-- Email Field -->
+<div class="flex flex-col gap-xs">
+<label class="text-label-md text-on-surface-variant ml-sm">Email Address</label>
+<div class="filled-input-container px-md py-sm flex items-center gap-md">
+<span class="material-symbols-outlined text-on-surface-variant">mail</span>
+<input class="bg-transparent border-none focus:ring-0 w-full text-body-md text-on-surface placeholder:text-outline-variant" placeholder="analyst@vanguard.ai" type="email">
+</div>
+</div>
+<!-- Password Field -->
+<div class="flex flex-col gap-xs">
+<label class="text-label-md text-on-surface-variant ml-sm">Password</label>
+<div class="filled-input-container px-md py-sm flex items-center gap-md">
+<span class="material-symbols-outlined text-on-surface-variant">lock</span>
+<input class="bg-transparent border-none focus:ring-0 w-full text-body-md text-on-surface placeholder:text-outline-variant" placeholder="••••••••••••" type="password">
+<button class="text-on-surface-variant hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</div>
+</div>
+<!-- Remember & Forgot -->
+<div class="flex items-center justify-between mt-md">
+<label class="flex items-center gap-sm cursor-pointer group">
+<div class="relative flex items-center">
+<input class="peer appearance-none w-5 h-5 border-2 border-outline rounded-sm checked:bg-primary checked:border-primary transition-all" type="checkbox">
+<span class="material-symbols-outlined absolute text-[16px] text-on-primary opacity-0 peer-checked:opacity-100 pointer-events-none left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">check</span>
+</div>
+<span class="text-label-md text-on-surface-variant group-hover:text-on-surface">Remember me</span>
+</label>
+<a class="text-label-md text-primary hover:underline transition-all" href="#">Forgot Password?</a>
+</div>
+<!-- Primary Action -->
+<button class="w-full h-12 bg-primary text-on-primary text-label-md rounded-lg shadow-md hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-sm mt-xl">
+                Sign In
+                <span class="material-symbols-outlined text-[20px]">login</span>
+</button>
+</form>
+<!-- SSO / Alternative -->
+<div class="w-full flex items-center gap-md my-xl">
+<div class="h-[1px] flex-1 bg-surface-container-high"></div>
+<span class="text-label-sm text-outline-variant">OR SSO</span>
+<div class="h-[1px] flex-1 bg-surface-container-high"></div>
+</div>
+<button class="w-full h-12 border border-outline-variant text-on-surface text-label-md rounded-lg hover:bg-surface-container-low transition-colors flex items-center justify-center gap-sm" style="position: relative; overflow: hidden;">Sign Up</button>
+</div>
+</main>
+<!-- Footer -->
+<footer class="mt-2xl flex flex-col items-center gap-md">
+<div class="flex items-center gap-xl text-outline-variant text-label-sm">
+<span>v2.4.1-stable</span>
+<div class="h-4 w-[1px] bg-outline-variant"></div>
+<button class="flex items-center gap-sm hover:text-on-surface-variant transition-colors group" onclick="toggleDarkMode()">
+<span class="material-symbols-outlined text-[20px]" id="theme-icon">light_mode</span>
+<span id="theme-text">Toggle Dark Mode</span>
+</button>
+</div>
+<div class="flex gap-lg">
+<a class="text-label-sm text-outline-variant hover:text-primary transition-colors" href="#">Security Policy</a>
+<a class="text-label-sm text-outline-variant hover:text-primary transition-colors" href="#">Terms of Service</a>
+</div>
+</footer>
+<script>
+    function toggleDarkMode() {
+        const html = document.documentElement;
+        const isDark = html.classList.toggle('dark');
+        const icon = document.getElementById('theme-icon');
+        const text = document.getElementById('theme-text');
+        
+        if (isDark) {
+            icon.textContent = 'dark_mode';
+            text.textContent = 'Toggle Light Mode';
+        } else {
+            icon.textContent = 'light_mode';
+            text.textContent = 'Toggle Dark Mode';
+        }
+    }
+
+    document.querySelectorAll('button').forEach(button => {
+        button.addEventListener('mousedown', function(e) {
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const ripple = document.createElement('span');
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            ripple.className = 'absolute w-1 h-1 bg-white/20 rounded-full animate-ping pointer-events-none';
+            
+            this.style.position = 'relative';
+            this.style.overflow = 'hidden';
+            this.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 1000);
+        });
+    });
+</script>
+</body></html>

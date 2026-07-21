@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --canvas: 220 33% 97%; --surface: 0 0% 100%; --ink: 222 47% 11%; --muted: 224 17% 38%; --line: 224 28% 85%; --primary: 239 69% 60%; --primary-soft: 233 100% 96%; --danger: 0 72% 51%; --success: 155 75% 38%; }
+.dark { --canvas: 222 47% 7%; --surface: 222 35% 12%; --ink: 210 40% 96%; --muted: 215 20% 70%; --line: 217 25% 25%; --primary: 235 90% 72%; --primary-soft: 235 35% 20%; }
+* { box-sizing: border-box; }
+body { margin: 0; background: hsl(var(--canvas)); color: hsl(var(--ink)); font-family: Arial, Helvetica, sans-serif; }
+button, input, textarea { font: inherit; }
+@layer utilities { .text-balance { text-wrap: balance; } .font-mono { font-family: "SFMono-Regular", Consolas, monospace; } }
