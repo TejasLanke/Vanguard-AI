@@ -1,1 +1,1 @@
-"""Shared test fixtures placeholder."""
+"""Shared test fixture package."""

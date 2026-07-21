@@ -10,6 +10,7 @@ router = APIRouter(tags=["system"])
 
 
 @router.get("/health", response_model=ApiResponse[HealthResponse], summary="Get service health")
+@router.get("/api/health", response_model=ApiResponse[HealthResponse], include_in_schema=False)
 async def health(request: Request) -> ApiResponse[HealthResponse]:
     """Return process health without probing external dependencies."""
 

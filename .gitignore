@@ -1,6 +1,10 @@
 node_modules/
+.venv/
 .next/
 out/
 tsconfig.tsbuildinfo
+./__pycache__/
+*.py[cod]
+.pytest_cache/
 .env*
 !.env.example

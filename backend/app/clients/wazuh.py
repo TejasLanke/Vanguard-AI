@@ -1,13 +1,22 @@
-"""Wazuh client seam."""
+"""Wazuh Elasticsearch/OpenSearch-compatible REST client."""
 
-import httpx
-
-from app.clients.base import BaseExternalClient, ClientConfig
+from app.clients.elastic import ElasticClient
 
 
-class WazuhClient(BaseExternalClient):
-    """Prepared for future Wazuh REST integration."""
+class WazuhClient(ElasticClient):
+    """Use Wazuh's exposed Elasticsearch/OpenSearch endpoint for SIEM reads."""
 
-    def __init__(self, url: str | None, username: str | None, password: str | None, timeout: float) -> None:
-        auth = httpx.BasicAuth(username, password) if username and password else None
-        super().__init__(ClientConfig(base_url=url, timeout=timeout, headers={}, auth=auth))
+    def __init__(
+        self,
+        url: str | None,
+        username: str | None,
+        password: str | None,
+        timeout: float,
+        verify_ssl: bool,
+    ) -> None:
+        super().__init__(url, username, password, None, timeout, verify_ssl)
+
+    async def wazuh_api_status(self) -> str:
+        """Reserve the Wazuh native API seam without implementing alert management."""
+
+        return "not_implemented"

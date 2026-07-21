@@ -1,6 +1,6 @@
 # Vanguard AI
 
-Vanguard AI is a Next.js foundation for a conversational SIEM investigation assistant. Phase 1 and Phase 2 intentionally contain UI-only mock data: there is no authentication, AI provider, Elasticsearch, Wazuh, or backend API connection.
+Vanguard AI is a Next.js conversational SIEM investigation assistant. The frontend now authenticates against the FastAPI backend and submits persisted investigations, reports, settings, and session history through protected APIs.
 
 The Sprint 2 backend foundation lives in [backend/](C:/Users/adity/OneDrive/Documents/Vanguard%20AI/backend). It provides the FastAPI application factory, typed API contracts, request-scoped services, future integration client seams, configuration, middleware, and backend documentation. It intentionally performs no external calls.
 
@@ -8,7 +8,7 @@ The Sprint 2 backend foundation lives in [backend/](C:/Users/adity/OneDrive/Docu
 
 - `app/` — route entry points and global layout for the four requested routes.
 - `components/` — reusable UI building blocks and feature composition.
-- `data/` — realistic mock data and design-driven content kept outside components.
+- `data/` — reserved for non-runtime design/content data; live investigation state comes from the backend.
 - `features/` — reserved for future domain modules such as investigations and reports.
 - `hooks/` — client-side interaction state, currently prompt input state.
 - `lib/` — shared utilities and future API/client factories.
@@ -18,7 +18,7 @@ The Sprint 2 backend foundation lives in [backend/](C:/Users/adity/OneDrive/Docu
 
 ## Future integration seam
 
-The UI currently consumes typed data from `data/mockData.ts`. A later FastAPI client can replace those imports behind feature-level service functions in `services/` without changing presentational components. The intended flow is Next.js UI → typed FastAPI client → agent orchestration → Elasticsearch/Wazuh adapters. Authentication, secrets, query execution, and AI behavior remain future milestones.
+The UI sends authenticated prompts through `lib/api.ts` to the FastAPI chat endpoint. The backend flow is Next.js UI → FastAPI auth/database layer → agent orchestrator → tool registry → typed SIEM services → Elasticsearch/Wazuh, with persisted sessions and reports.
 
 ## Remaining milestones
 
@@ -26,6 +26,9 @@ The UI currently consumes typed data from `data/mockData.ts`. A later FastAPI cl
 2. Add secure connection configuration and authentication.
 3. Add Gemini/OpenAI Agents orchestration with schema-aware query generation.
 4. Add Elasticsearch and Wazuh adapters with read-only permissions.
-5. Replace mock data with API state, loading/error/empty states, and persistence.
-6. Add PostgreSQL for saved investigations and reports.
-7. Add report export, observability, automated tests, CI, and deployment configuration.
+5. Add richer API state, loading/error/empty states, and persistence where later milestones require it.
+6. Add observability, richer automated integration tests, and operational hardening.
+7. Deployment, CI/CD, and cloud infrastructure remain future work.
+## Sprint 6 MVP foundation
+
+The backend now provides PostgreSQL persistence through async SQLAlchemy repositories, JWT authentication, hashed passwords, persistent conversations/reports/sessions/settings, and protected user-owned APIs. Deployment and containerization remain intentionally out of scope.

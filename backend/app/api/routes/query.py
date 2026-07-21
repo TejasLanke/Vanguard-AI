@@ -16,7 +16,7 @@ async def query(
     request: Request,
     service: ElasticService = Depends(get_elastic_service),
 ) -> ApiResponse[QueryResponse]:
-    """Return a placeholder query response; no query is generated or executed yet."""
+    """Execute validated raw Elasticsearch DSL without AI generation."""
 
     result = await service.prepare_query(payload)
     return ApiResponse.ok(data=result, request_id=request.state.request_id)

@@ -1,1 +1,1 @@
-"""API tests placeholder."""
+"""API test package."""

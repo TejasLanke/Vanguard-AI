@@ -1,10 +1,13 @@
-"""Chart service seam."""
+"""Chart service boundary."""
+
+from app.ai.models import ToolExecution
+from app.charts.builders import ChartBuilder
+from app.charts.models import ChartSpec
 
 
 class ChartService:
-    """Reserved for chart specifications and aggregation output."""
+    def __init__(self, builder: ChartBuilder) -> None:
+        self.builder = builder
 
-    async def create_chart(self, chart_type: str) -> dict[str, str]:
-        """Return placeholder chart status."""
-
-        return {"chart_type": chart_type, "status": "not_implemented"}
+    def build_charts(self, tool_results: list[ToolExecution]) -> list[ChartSpec]:
+        return self.builder.build(tool_results)

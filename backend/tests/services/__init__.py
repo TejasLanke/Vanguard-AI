@@ -1,1 +1,1 @@
-"""Service tests placeholder."""
+"""Service test package."""

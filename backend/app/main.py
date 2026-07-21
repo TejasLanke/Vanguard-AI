@@ -6,11 +6,13 @@ from collections.abc import AsyncIterator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.router import api_router
+from app.api.router import register_routes
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.middleware.request_context import RequestContextMiddleware
+from app.services.schema import SchemaCache
+from app.ai.context import ContextManager
 
 
 @asynccontextmanager
@@ -34,6 +36,8 @@ def create_app() -> FastAPI:
         description="API foundation for conversational SIEM investigations.",
         lifespan=lifespan,
     )
+    application.state.schema_cache = SchemaCache()
+    application.state.context_manager = ContextManager()
     application.add_middleware(RequestContextMiddleware)
     application.add_middleware(
         CORSMiddleware,
@@ -42,7 +46,7 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "OPTIONS"],
         allow_headers=["*"],
     )
-    application.include_router(api_router)
+    register_routes(application)
     register_exception_handlers(application)
     return application
 
