@@ -43,7 +43,7 @@ class Settings(BaseSettings):
         min_length=32,
     )
     jwt_algorithm: str = Field(default="HS256", validation_alias="JWT_ALGORITHM")
-    access_token_minutes: int = Field(default=60, gt=0, validation_alias="ACCESS_TOKEN_MINUTES")
+    access_token_minutes: int = Field(default=720, gt=0, validation_alias="ACCESS_TOKEN_MINUTES")
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

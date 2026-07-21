@@ -111,6 +111,14 @@ class PersistentSessionService:
             session_id=str(item.id),
             created_at=item.created_at,
             updated_at=item.updated_at,
+            messages=[
+                SessionMessage(
+                    role=message.role,
+                    content=message.content,
+                    created_at=message.created_at,
+                )
+                for message in sorted(item.messages, key=lambda value: value.created_at)
+            ],
             user_messages=user_messages,
             ai_responses=ai_responses,
             tool_calls=[

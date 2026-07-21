@@ -12,5 +12,11 @@ export interface ChartSeries { name: string; points: ChartPoint[]; }
 export interface ChartSpec { chart_id: string; title: string; chart_type: "line" | "bar" | "pie" | "table" | "placeholder"; series: ChartSeries[]; source_tool?: string | null; available: boolean; note?: string | null; }
 export interface ReportDocument { report_id: string; session_id: string; title: string; template: string; generated_at: string; executive_summary: string; investigation_scope: string; timeline: TimelineEvent[]; findings: string[]; evidence: Record<string, unknown>[]; statistics: Record<string, unknown>; charts: ChartSpec[]; ai_analysis: string; recommendations: string[]; appendix: Record<string, unknown>; }
 export interface SessionSummary { session_id: string; created_at: string; updated_at: string; message_count: number; finding_count: number; report_count: number; }
+export interface SessionMessage { role: "user" | "assistant"; content: string; created_at: string; }
+export interface InvestigationSession { session_id: string; created_at: string; updated_at: string; messages: SessionMessage[]; user_messages: SessionMessage[]; ai_responses: SessionMessage[]; findings: string[]; statistics: Record<string, unknown>; tool_calls: ToolExecution[]; generated_reports: string[]; }
 export interface ReportSection { title: string; body: string; }
 export interface ConnectionConfig { name: string; status: string; url: string; defaultConnection: boolean; }
+export interface WorkspaceSettings { default_connection: "elastic" | "wazuh"; default_connection_id: string | null; dark_mode: boolean; timezone: string; model_name: string | null; temperature: number | null; display_name: string | null; has_gemini_api_key: boolean; status: string; }
+export interface UserProfile { email: string; role: string; display_name: string | null; }
+export interface SavedConnection { id: string; name: string; connection_type: "elastic" | "wazuh"; url: string; username: string | null; verify_ssl: boolean; }
+export interface ConnectionTest { status: string; message: string; endpoint: string | null; }

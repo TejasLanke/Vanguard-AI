@@ -87,21 +87,25 @@ class SessionRepository:
         statistics: dict[str, object],
     ) -> None:
         now = datetime.now(UTC)
-        session.messages.extend(
+        self.db.add_all(
             [
-                ChatMessage(role="user", content=message, created_at=now),
-                ChatMessage(role="assistant", content=summary, created_at=now),
-            ]
-        )
-        session.tool_calls.extend(
-            [
-                ToolCall(
-                    name=str(item["name"]),
-                    arguments=item.get("arguments", {}),
-                    result=item.get("result", {}),
+                ChatMessage(session_id=session.id, role="user", content=message, created_at=now),
+                ChatMessage(
+                    session_id=session.id,
+                    role="assistant",
+                    content=summary,
                     created_at=now,
-                )
-                for item in tool_results
+                ),
+                *[
+                    ToolCall(
+                        session_id=session.id,
+                        name=str(item["name"]),
+                        arguments=item.get("arguments", {}),
+                        result=item.get("result", {}),
+                        created_at=now,
+                    )
+                    for item in tool_results
+                ],
             ]
         )
         session.metadata_json = {"findings": findings, "statistics": statistics}
@@ -115,6 +119,7 @@ class ReportRepository:
     async def get(self, report_id: UUID, user_id: UUID) -> Report | None:
         return await self.db.scalar(
             select(Report)
+            .options(selectinload(Report.exports))
             .join(InvestigationSession)
             .where(Report.id == report_id, InvestigationSession.user_id == user_id)
         )
@@ -180,3 +185,23 @@ class ConnectionRepository:
         self.db.add(connection)
         await self.db.flush()
         return connection
+
+    async def by_id(self, user_id: UUID, connection_id: UUID) -> SavedConnection | None:
+        return await self.db.scalar(
+            select(SavedConnection).where(
+                SavedConnection.user_id == user_id, SavedConnection.id == connection_id
+            )
+        )
+
+    async def latest_by_type(self, user_id: UUID, connection_type: str) -> SavedConnection | None:
+        return await self.db.scalar(
+            select(SavedConnection)
+            .where(
+                SavedConnection.user_id == user_id,
+                SavedConnection.connection_type == connection_type,
+            )
+            # SavedConnection does not have timestamp columns. The primary key
+            # provides a stable deterministic choice when a user stores more
+            # than one connection of the same type.
+            .order_by(SavedConnection.id.desc())
+        )

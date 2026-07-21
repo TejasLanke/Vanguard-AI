@@ -33,6 +33,7 @@ class InvestigationSession(BaseModel):
     session_id: str
     created_at: datetime
     updated_at: datetime
+    messages: list[SessionMessage] = Field(default_factory=list)
     user_messages: list[SessionMessage] = Field(default_factory=list)
     ai_responses: list[SessionMessage] = Field(default_factory=list)
     tool_calls: list[SessionToolCall] = Field(default_factory=list)

@@ -8,6 +8,7 @@ from app.auth.models import (
     AuthResponse,
     LoginRequest,
     LogoutResponse,
+    PasswordChangeRequest,
     RegisterRequest,
     UserResponse,
 )
@@ -51,4 +52,17 @@ async def me(request: Request, user: User = Depends(get_current_user)) -> ApiRes
     return ApiResponse.ok(
         data=UserResponse(id=str(user.id), email=user.email, role=user.role),
         request_id=request.state.request_id,
+    )
+
+
+@router.put("/password", response_model=ApiResponse[LogoutResponse])
+async def change_password(
+    payload: PasswordChangeRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> ApiResponse[LogoutResponse]:
+    await AuthService(db).change_password(user.id, payload.current_password, payload.new_password)
+    return ApiResponse.ok(
+        data=LogoutResponse(status="password_changed"), request_id=request.state.request_id
     )

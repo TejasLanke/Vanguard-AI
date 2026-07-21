@@ -12,11 +12,14 @@ from app.clients.elastic import ElasticClient
 from app.clients.gemini import GeminiClient
 from app.clients.wazuh import WazuhClient
 from app.core.config import get_settings
+from app.core.secrets import decrypt_secret
 from app.services.chat import ChatService
 from app.services.elastic import ElasticService
 from app.services.report import ReportService
 from app.services.schema import SchemaService
 from app.services.settings import PersistentSettingsService
+from app.services.connections import ConnectionService
+from app.database.repositories import SettingsRepository
 from app.services.persistent_session import PersistentSessionService
 from app.auth.dependencies import get_current_user
 from app.database.models import User
@@ -69,20 +72,44 @@ def get_schema_service(
     yield SchemaService(client, request.app.state.schema_cache)
 
 
-def get_chat_service(
+async def get_chat_service(
     request: Request,
-    elastic_service: ElasticService = Depends(get_elastic_service),
-    schema_service: SchemaService = Depends(get_schema_service),
-    gemini_client: GeminiClient = Depends(get_gemini_client),
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
-) -> Generator[ChatService, None, None]:
+) -> ChatService:
     """Provide the provider-agnostic agent facade per request."""
 
-    registry = ToolRegistry(elastic_service, schema_service)
+    settings = get_settings()
+    user_settings = await SettingsRepository(db).get(user.id)
+    connection_type = user_settings.default_connection if user_settings else "elastic"
+    saved = (
+        await ConnectionService(db).resolve_by_id(user.id, user_settings.default_connection_id)
+        if user_settings and user_settings.default_connection_id
+        else await ConnectionService(db).resolve_latest(user.id, connection_type)
+    )
+    client = ElasticClient(
+        saved["url"] if saved else settings.elastic_url,
+        saved["username"] if saved else settings.elastic_username,
+        saved["password"] if saved else settings.elastic_password,
+        saved["api_key"] if saved else settings.elastic_api_key,
+        settings.request_timeout,
+        saved["verify_ssl"] if saved else settings.verify_ssl,
+    )
+    gemini_client = GeminiClient(
+        decrypt_secret(user_settings.gemini_api_key_ciphertext)
+        if user_settings and user_settings.gemini_api_key_ciphertext
+        else settings.gemini_api_key,
+        user_settings.model_name if user_settings and user_settings.model_name else settings.model_name,
+        user_settings.temperature
+        if user_settings and user_settings.temperature is not None
+        else settings.temperature,
+        settings.max_output_tokens,
+        settings.request_timeout,
+    )
+    registry = ToolRegistry(ElasticService(client), SchemaService(client, request.app.state.schema_cache))
     agent = GeminiAgent(gemini_client, registry)
     context = request.app.state.context_manager
-    yield ChatService(
+    return ChatService(
         ConversationOrchestrator(agent, context), PersistentSessionService(db, user.id)
     )
 

@@ -31,6 +31,13 @@ class AuthService:
             raise ValidationException("Email or password is incorrect.")
         return self._response(user)
 
+    async def change_password(self, user_id, current_password: str, new_password: str) -> None:
+        user = await self.users.by_id(user_id)
+        if user is None or not verify_password(current_password, user.password_hash):
+            raise ValidationException("Your current password is incorrect.")
+        user.password_hash = hash_password(new_password)
+        await self.db.commit()
+
     @staticmethod
     def _response(user) -> AuthResponse:
         return AuthResponse(

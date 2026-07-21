@@ -17,10 +17,10 @@ class User(TimestampMixin, Base):
     role: Mapped[str] = mapped_column(String(32), default="authenticated")
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     sessions: Mapped[list["InvestigationSession"]] = relationship(
-        back_populates="user", cascade="all, delete-orphan"
+        back_populates="user", cascade="all, delete-orphan", lazy="selectin"
     )
     settings: Mapped["UserSettings | None"] = relationship(
-        back_populates="user", cascade="all, delete-orphan", uselist=False
+        back_populates="user", cascade="all, delete-orphan", uselist=False, lazy="selectin"
     )
 
 
@@ -29,15 +29,15 @@ class InvestigationSession(TimestampMixin, Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     metadata_json: Mapped[dict[str, object]] = mapped_column("metadata", JSON, default=dict)
-    user: Mapped[User] = relationship(back_populates="sessions")
+    user: Mapped[User] = relationship(back_populates="sessions", lazy="selectin")
     messages: Mapped[list["ChatMessage"]] = relationship(
-        back_populates="session", cascade="all, delete-orphan"
+        back_populates="session", cascade="all, delete-orphan", lazy="selectin"
     )
     tool_calls: Mapped[list["ToolCall"]] = relationship(
-        back_populates="session", cascade="all, delete-orphan"
+        back_populates="session", cascade="all, delete-orphan", lazy="selectin"
     )
     reports: Mapped[list["Report"]] = relationship(
-        back_populates="session", cascade="all, delete-orphan"
+        back_populates="session", cascade="all, delete-orphan", lazy="selectin"
     )
 
 
@@ -50,7 +50,7 @@ class ChatMessage(Base):
     role: Mapped[str] = mapped_column(String(32))
     content: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    session: Mapped[InvestigationSession] = relationship(back_populates="messages")
+    session: Mapped[InvestigationSession] = relationship(back_populates="messages", lazy="selectin")
 
 
 class ToolCall(Base):
@@ -63,7 +63,9 @@ class ToolCall(Base):
     arguments: Mapped[dict[str, object]] = mapped_column(JSON, default=dict)
     result: Mapped[dict[str, object]] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    session: Mapped[InvestigationSession] = relationship(back_populates="tool_calls")
+    session: Mapped[InvestigationSession] = relationship(
+        back_populates="tool_calls", lazy="selectin"
+    )
 
 
 class Report(Base):
@@ -76,9 +78,9 @@ class Report(Base):
     template: Mapped[str] = mapped_column(String(64))
     document: Mapped[dict[str, object]] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    session: Mapped[InvestigationSession] = relationship(back_populates="reports")
+    session: Mapped[InvestigationSession] = relationship(back_populates="reports", lazy="selectin")
     exports: Mapped[list["ReportExport"]] = relationship(
-        back_populates="report", cascade="all, delete-orphan"
+        back_populates="report", cascade="all, delete-orphan", lazy="selectin"
     )
 
 
@@ -90,7 +92,7 @@ class ReportExport(Base):
     )
     export_format: Mapped[str] = mapped_column(String(16))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    report: Mapped[Report] = relationship(back_populates="exports")
+    report: Mapped[Report] = relationship(back_populates="exports", lazy="selectin")
 
 
 class UserSettings(Base):
@@ -99,11 +101,16 @@ class UserSettings(Base):
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
     default_connection: Mapped[str] = mapped_column(String(32), default="elastic")
+    default_connection_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("saved_connections.id", ondelete="SET NULL"), nullable=True
+    )
     dark_mode: Mapped[bool] = mapped_column(Boolean, default=False)
     timezone: Mapped[str] = mapped_column(String(64), default="UTC")
     model_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
     temperature: Mapped[float | None] = mapped_column(nullable=True)
-    user: Mapped[User] = relationship(back_populates="settings")
+    display_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    gemini_api_key_ciphertext: Mapped[str | None] = mapped_column(String(1024), nullable=True)
+    user: Mapped[User] = relationship(back_populates="settings", lazy="selectin")
 
 
 class SavedConnection(Base):

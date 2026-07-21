@@ -66,9 +66,7 @@ class GeminiAgent:
                     )
                 )
                 response_parts.append(
-                    types.Part.from_function_response(
-                        name=name, response={"result": result}, id=call.id
-                    )
+                    types.Part.from_function_response(name=name, response={"result": result})
                 )
             provider_contents.append(types.Content(role="user", parts=response_parts))
         return AgentAnswer(

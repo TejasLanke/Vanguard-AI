@@ -124,7 +124,7 @@ Authentication uses registration/login endpoints under `/api/auth`, scrypt passw
 
 1. Create a PostgreSQL database and user, then copy `.env.example` to `.env`.
 2. Set `DATABASE_URL` and replace `JWT_SECRET` with a random value of at least 32 characters.
-3. Run `python scripts/init_db.py` from `backend`, or apply `migrations/001_initial.sql` with PostgreSQL.
+3. Run `python scripts/init_db.py` from `backend` (it safely applies the current local schema additions), or apply `migrations/001_initial.sql` and, for an existing Sprint 6 database, `migrations/002_settings_credentials.sql` with PostgreSQL.
 4. Start FastAPI with `uvicorn app.main:app --reload`.
 
 The application does not connect to PostgreSQL during import or startup; database access occurs per protected request. This keeps health checks and documentation tooling usable before local credentials are configured.
@@ -132,7 +132,7 @@ The application does not connect to PostgreSQL during import or startup; databas
 ### MVP verification checklist
 
 1. Register and log in through `/login`; confirm the response contains a bearer token and `/api/auth/me` returns the user.
-2. Configure `ELASTIC_URL`/`WAZUH_URL`, credentials, and TLS settings; test the connection and refresh schema.
+2. Open the dashboard settings dialog, add a Wazuh Indexer or Elasticsearch connection, select it as the default, and test it. Environment settings remain a development fallback only.
 3. Send a chat request with the bearer token. Verify `get_schema`, tool execution, and the structured response.
 4. Generate a report, inspect its timeline/charts, download HTML and PDF, and confirm export history is recorded.
 5. Restart FastAPI, log in again, list sessions, and resume the previous conversation using its UUID.

@@ -77,9 +77,32 @@ class ToolRegistry:
         """Return Gemini-compatible function declarations."""
 
         return [
-            {"name": tool.name, "description": tool.description, "parameters": tool.parameters}
+            {
+                "name": tool.name,
+                "description": tool.description,
+                "parameters": self._provider_schema(tool.parameters),
+            }
             for tool in self._tools.values()
         ]
+
+    @staticmethod
+    def _provider_schema(schema: dict[str, object]) -> dict[str, object]:
+        """Remove JSON Schema keywords unsupported by Gemini function declarations."""
+
+        if isinstance(schema, dict):
+            return {
+                key: ToolRegistry._provider_schema(value)
+                if isinstance(value, dict)
+                else [
+                    ToolRegistry._provider_schema(item) if isinstance(item, dict) else item
+                    for item in value
+                ]
+                if isinstance(value, list)
+                else value
+                for key, value in schema.items()
+                if key != "additionalProperties"
+            }
+        return schema
 
     def names(self) -> list[str]:
         """Return registered tool names."""
