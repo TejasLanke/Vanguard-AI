@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { NavigationRail } from "@/components/NavigationRail";
-import { SessionHistory } from "@/components/SessionHistory";
-import { TopAppBar } from "@/components/TopAppBar";
+import { ReportsWorkspace } from "@/components/ReportsWorkspace";
 
-export default function ReportsPage() { return <div className="min-h-screen"><NavigationRail active="Reports" /><TopAppBar title="Reports" /><div className="lg:ml-28"><main className="max-w-4xl bg-canvas p-5 md:p-8"><h1 className="text-3xl font-bold">Investigation Reports</h1><p className="mt-3 text-muted">Select a recorded investigation session to review its generated report.</p><div className="mt-8"><SessionHistory /></div></main></div></div>; }
+export default function ReportsPage() {
+  return <div className="min-h-screen"><NavigationRail active="Reports" /><div className="lg:ml-28"><Suspense fallback={<main className="h-screen bg-canvas p-3 md:p-5"><div className="h-full animate-soft-pulse rounded-card border border-line bg-surface" /></main>}><ReportsWorkspace /></Suspense></div></div>;
+}

@@ -51,6 +51,7 @@ class SessionSummary(BaseModel):
     message_count: int
     finding_count: int
     report_count: int
+    report_ids: list[str] = Field(default_factory=list)
 
 
 class SessionRenameRequest(BaseModel):

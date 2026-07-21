@@ -24,7 +24,9 @@ class GeminiClient(BaseExternalClient):
         super().__init__(ClientConfig(base_url="gemini://api", timeout=timeout, headers={}))
         if not api_key:
             raise ExternalAPIException(
-                "GEMINI_API_KEY is not configured.", code="configuration_error", status_code=500
+                "Gemini API key is not configured in the app settings.",
+                code="configuration_error",
+                status_code=500,
             )
         self.client = genai.Client(api_key=api_key)
         self.model_name = model_name

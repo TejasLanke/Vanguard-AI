@@ -66,35 +66,7 @@ All responses use a common envelope with `success`, `message`, `data`, `error`, 
 
 ## Configuration
 
-Copy `.env.example` to `.env` and set `ELASTIC_URL`. Authentication supports either:
-
-- `ELASTIC_USERNAME` + `ELASTIC_PASSWORD` for Basic Authentication
-- `ELASTIC_API_KEY` for API key authentication
-
-Set `VERIFY_SSL=false` only for a trusted local development instance with a self-signed certificate. `REQUEST_TIMEOUT` controls each HTTP request, and transient network failures are retried with bounded backoff. Credentials are never logged or returned by the API.
-
-## Connecting to Elasticsearch
-
-```text
-ELASTIC_URL=https://elastic.example.local:9200
-ELASTIC_API_KEY=replace-me
-VERIFY_SSL=true
-```
-
-Then use `/api/elastic/test`, `/api/elastic/health`, `/api/elastic/cluster`, and `/api/elastic/indices`. Query execution requires a selected index and raw DSL body:
-
-```json
-{
-  "index": "security-events-*",
-  "query": {"query": {"match_all": {}}}
-}
-```
-
-The backend does not generate fields or DSL in `/api/query`; it sends exactly the validated query body supplied by the caller. The Sprint 4 agent can generate DSL only after using `get_schema`, then delegates execution to the same service.
-
-## Connecting to Wazuh
-
-For a Wazuh deployment exposing Elasticsearch/OpenSearch, configure `WAZUH_URL`, `WAZUH_USERNAME`, `WAZUH_PASSWORD`, and `VERIFY_SSL`. `WazuhClient` reuses the same read-only index, mapping, health, and search transport. Native Wazuh alert management is intentionally not implemented in Sprint 3.
+Copy `.env.example` to `.env` for database, JWT, CORS, and transport settings only. Configure the Gemini API key and Wazuh/Elasticsearch credentials inside the authenticated app settings dialog. Credentials are encrypted server-side, never returned to the browser, and never fall back to environment variables.
 
 ## Sprint 4 agent integration
 
@@ -108,7 +80,7 @@ Report endpoints are `POST /api/report`, `GET /api/report/{id}`, and `GET /api/r
 
 ## Common troubleshooting
 
-- `configuration_error`: set `ELASTIC_URL` or `WAZUH_URL` in `.env`.
+- `configuration_error`: configure and activate both a SIEM connection and Gemini API key in the app settings.
 - `external_authentication_failed`: verify credentials or API key and confirm the configured user has read-only permissions.
 - `external_ssl_error`: install the correct CA or use `VERIFY_SSL=false` only for local development.
 - `external_unreachable` / `external_timeout`: verify routing, firewall rules, and `REQUEST_TIMEOUT`.
@@ -132,7 +104,7 @@ The application does not connect to PostgreSQL during import or startup; databas
 ### MVP verification checklist
 
 1. Register and log in through `/login`; confirm the response contains a bearer token and `/api/auth/me` returns the user.
-2. Open the dashboard settings dialog, add a Wazuh Indexer or Elasticsearch connection, select it as the default, and test it. Environment settings remain a development fallback only.
+2. Open the dashboard settings dialog, add a Wazuh Indexer or Elasticsearch connection, select it as the default, and test it. Connections and Gemini credentials are configured only in the app settings.
 3. Send a chat request with the bearer token. Verify `get_schema`, tool execution, and the structured response.
 4. Generate a report, inspect its timeline/charts, download HTML and PDF, and confirm export history is recorded.
 5. Restart FastAPI, log in again, list sessions, and resume the previous conversation using its UUID.

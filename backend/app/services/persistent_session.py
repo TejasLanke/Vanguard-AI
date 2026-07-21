@@ -79,6 +79,7 @@ class PersistentSessionService:
                 message_count=len(item.messages) // 2,
                 finding_count=len(item.metadata_json.get("findings", [])),
                 report_count=len(item.reports),
+                report_ids=[str(report.id) for report in item.reports],
             )
             for item in sessions
         ]
@@ -97,6 +98,7 @@ class PersistentSessionService:
             message_count=len(session.messages) // 2,
             finding_count=len(session.metadata_json.get("findings", [])),
             report_count=len(session.reports),
+            report_ids=[str(report.id) for report in session.reports],
         )
 
     async def delete(self, session_id: str) -> None:

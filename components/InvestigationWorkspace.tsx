@@ -80,7 +80,7 @@ export function InvestigationWorkspace({ sessionId, onSessionChange }: Investiga
     if (!conversationId) return;
     try {
       const report = await createReport(conversationId);
-      router.push(`/reports/${report.report_id}`);
+      router.push(`/reports?report=${report.report_id}`);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "The report could not be generated.");
     }
@@ -88,7 +88,7 @@ export function InvestigationWorkspace({ sessionId, onSessionChange }: Investiga
 
   return (
     <main className="h-screen min-w-0 bg-canvas p-3 md:p-5">
-      <section className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card">
+      <section className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card animate-fade-up">
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-7">
           <div className="flex items-center gap-3"><Sparkles className="text-primary" size={24} /><div><h1 className="text-lg font-semibold md:text-xl">Vanguard Assistant</h1><p className="text-xs text-muted">Conversation-led SIEM investigation</p></div></div>
           <SiemStatusCard />

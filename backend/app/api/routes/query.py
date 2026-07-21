@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, Request
 
-from app.dependencies.services import get_elastic_service
+from app.dependencies.services import get_query_elastic_service
 from app.schemas.common import ApiResponse
 from app.schemas.query import QueryRequest, QueryResponse
 from app.services.elastic import ElasticService
@@ -14,7 +14,7 @@ router = APIRouter(tags=["investigation"])
 async def query(
     payload: QueryRequest,
     request: Request,
-    service: ElasticService = Depends(get_elastic_service),
+    service: ElasticService = Depends(get_query_elastic_service),
 ) -> ApiResponse[QueryResponse]:
     """Execute validated raw Elasticsearch DSL without AI generation."""
 

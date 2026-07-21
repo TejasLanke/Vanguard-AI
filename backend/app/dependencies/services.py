@@ -1,75 +1,75 @@
 """Request-scoped service dependency providers."""
 
-from collections.abc import Generator
-
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.agent import GeminiAgent
 from app.ai.orchestrator import ConversationOrchestrator
 from app.ai.tools import ToolRegistry
+from app.auth.dependencies import get_current_user
+from app.charts.builders import ChartBuilder
 from app.clients.elastic import ElasticClient
 from app.clients.gemini import GeminiClient
-from app.clients.wazuh import WazuhClient
 from app.core.config import get_settings
+from app.core.exceptions import ConfigurationException
 from app.core.secrets import decrypt_secret
+from app.database.models import User
+from app.database.repositories import SettingsRepository
+from app.database.session import get_db
+from app.reports.exporter import ReportExporter
+from app.reports.generator import ReportGenerator
 from app.services.chat import ChatService
+from app.services.connections import ConnectionService
 from app.services.elastic import ElasticService
+from app.services.persistent_session import PersistentSessionService
 from app.services.report import ReportService
 from app.services.schema import SchemaService
 from app.services.settings import PersistentSettingsService
-from app.services.connections import ConnectionService
-from app.database.repositories import SettingsRepository
-from app.services.persistent_session import PersistentSessionService
-from app.auth.dependencies import get_current_user
-from app.database.models import User
-from app.database.session import get_db
-from app.charts.builders import ChartBuilder
-from app.reports.exporter import ReportExporter
-from app.reports.generator import ReportGenerator
 
 
-def get_gemini_client() -> GeminiClient:
-    """Build a configured Gemini client for the current request."""
+async def get_active_siem_client(db: AsyncSession, user: User) -> ElasticClient:
+    """Build a SIEM client only from the authenticated user's saved connection."""
 
     settings = get_settings()
-    return GeminiClient(
-        settings.gemini_api_key,
-        settings.model_name,
-        settings.temperature,
-        settings.max_output_tokens,
-        settings.request_timeout,
-    )
-
-
-def get_elastic_client() -> ElasticClient:
-    """Build a configured Elasticsearch client for the current request."""
-
-    settings = get_settings()
+    user_settings = await SettingsRepository(db).get(user.id)
+    if user_settings is None or user_settings.default_connection_id is None:
+        raise ConfigurationException("Configure and activate a SIEM connection in the app settings.")
+    saved = await ConnectionService(db).resolve_by_id(user.id, user_settings.default_connection_id)
     return ElasticClient(
-        settings.elastic_url,
-        settings.elastic_username,
-        settings.elastic_password,
-        settings.elastic_api_key,
+        saved["url"],
+        saved["username"],
+        saved["password"],
+        saved["api_key"],
         settings.request_timeout,
-        settings.verify_ssl,
+        saved["verify_ssl"],
     )
 
 
-def get_elastic_service(
-    client: ElasticClient = Depends(get_elastic_client),
-) -> Generator[ElasticService, None, None]:
-    """Provide the Elastic service boundary per request."""
+async def get_elastic_service(
+    db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)
+) -> ElasticService:
+    """Provide the active account SIEM service per request."""
 
-    yield ElasticService(client)
+    return ElasticService(await get_active_siem_client(db, user))
 
 
-def get_schema_service(
-    request: Request, client: ElasticClient = Depends(get_elastic_client)
-) -> Generator[SchemaService, None, None]:
-    """Provide a replaceable schema service per request."""
+def get_query_elastic_service() -> ElasticService:
+    """Keep validation-only raw-query contracts independent of any environment setup."""
 
-    yield SchemaService(client, request.app.state.schema_cache)
+    settings = get_settings()
+    return ElasticService(
+        ElasticClient(None, None, None, None, settings.request_timeout, settings.verify_ssl)
+    )
+
+
+async def get_schema_service(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> SchemaService:
+    """Provide a schema service for the active account SIEM connection."""
+
+    return SchemaService(await get_active_siem_client(db, user), request.app.state.schema_cache)
 
 
 async def get_chat_service(
@@ -81,28 +81,15 @@ async def get_chat_service(
 
     settings = get_settings()
     user_settings = await SettingsRepository(db).get(user.id)
-    connection_type = user_settings.default_connection if user_settings else "elastic"
-    saved = (
-        await ConnectionService(db).resolve_by_id(user.id, user_settings.default_connection_id)
-        if user_settings and user_settings.default_connection_id
-        else await ConnectionService(db).resolve_latest(user.id, connection_type)
-    )
-    client = ElasticClient(
-        saved["url"] if saved else settings.elastic_url,
-        saved["username"] if saved else settings.elastic_username,
-        saved["password"] if saved else settings.elastic_password,
-        saved["api_key"] if saved else settings.elastic_api_key,
-        settings.request_timeout,
-        saved["verify_ssl"] if saved else settings.verify_ssl,
-    )
+    if user_settings is None or user_settings.default_connection_id is None:
+        raise ConfigurationException("Configure and activate a SIEM connection in the app settings.")
+    if not user_settings.gemini_api_key_ciphertext:
+        raise ConfigurationException("Configure a Gemini API key in the app settings.")
+    client = await get_active_siem_client(db, user)
     gemini_client = GeminiClient(
-        decrypt_secret(user_settings.gemini_api_key_ciphertext)
-        if user_settings and user_settings.gemini_api_key_ciphertext
-        else settings.gemini_api_key,
-        user_settings.model_name if user_settings and user_settings.model_name else settings.model_name,
-        user_settings.temperature
-        if user_settings and user_settings.temperature is not None
-        else settings.temperature,
+        decrypt_secret(user_settings.gemini_api_key_ciphertext),
+        user_settings.model_name or "gemini-3.5-flash",
+        user_settings.temperature if user_settings.temperature is not None else 0.1,
         settings.max_output_tokens,
         settings.request_timeout,
     )
@@ -116,28 +103,15 @@ async def get_chat_service(
 
 def get_report_service(
     db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)
-) -> Generator[ReportService, None, None]:
+) -> ReportService:
     """Provide report dependencies backed by PostgreSQL repositories."""
 
-    yield ReportService(db, user.id, ReportGenerator(ChartBuilder()), ReportExporter())
+    return ReportService(db, user.id, ReportGenerator(ChartBuilder()), ReportExporter())
 
 
 def get_settings_service(
     db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)
-) -> Generator[PersistentSettingsService, None, None]:
+) -> PersistentSettingsService:
     """Provide user-owned persisted settings."""
 
-    yield PersistentSettingsService(db, user.id)
-
-
-def get_wazuh_client() -> WazuhClient:
-    """Build a configured Wazuh seam without making a network call."""
-
-    settings = get_settings()
-    return WazuhClient(
-        settings.wazuh_url,
-        settings.wazuh_username,
-        settings.wazuh_password,
-        settings.request_timeout,
-        settings.verify_ssl,
-    )
+    return PersistentSettingsService(db, user.id)
