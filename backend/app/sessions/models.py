@@ -45,8 +45,13 @@ class InvestigationSession(BaseModel):
 
 class SessionSummary(BaseModel):
     session_id: str
+    title: str
     created_at: datetime
     updated_at: datetime
     message_count: int
     finding_count: int
     report_count: int
+
+
+class SessionRenameRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=120)

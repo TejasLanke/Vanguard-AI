@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.models import AgentAnswer
+from app.ai.models import ToolExecution
 from app.core.exceptions import NotFoundException
 from app.database.repositories import SessionRepository
 from app.schemas.chat import ChatRequest
@@ -47,6 +48,20 @@ class PersistentSessionService:
             for message in session.messages
         ]
 
+    async def tool_results(self, session_id: str) -> list[ToolExecution]:
+        session = await self.repository.get(UUID(session_id), self.user_id)
+        if session is None:
+            return []
+        return [
+            ToolExecution(
+                name=item.name,
+                arguments=item.arguments,
+                result=item.result,
+                created_at=item.created_at,
+            )
+            for item in session.tool_calls
+        ]
+
     async def get(self, session_id: str) -> InvestigationSession:
         session = await self.repository.get(UUID(session_id), self.user_id)
         if session is None:
@@ -56,8 +71,9 @@ class PersistentSessionService:
     async def list(self) -> list[SessionSummary]:
         sessions = await self.repository.list_sessions(self.user_id)
         return [
-            SessionSummary(
-                session_id=str(item.id),
+                SessionSummary(
+                    session_id=str(item.id),
+                    title=str(item.metadata_json.get("title", f"Investigation {str(item.id)[:8]}")),
                 created_at=item.created_at,
                 updated_at=item.updated_at,
                 message_count=len(item.messages) // 2,
@@ -66,6 +82,22 @@ class PersistentSessionService:
             )
             for item in sessions
         ]
+
+    async def rename(self, session_id: str, title: str) -> SessionSummary:
+        session = await self.repository.get(UUID(session_id), self.user_id)
+        if session is None:
+            raise NotFoundException("Investigation session was not found.")
+        await self.repository.rename(session, title.strip())
+        await self.db.commit()
+        return SessionSummary(
+            session_id=str(session.id),
+            title=title.strip(),
+            created_at=session.created_at,
+            updated_at=session.updated_at,
+            message_count=len(session.messages) // 2,
+            finding_count=len(session.metadata_json.get("findings", [])),
+            report_count=len(session.reports),
+        )
 
     async def delete(self, session_id: str) -> None:
         session = await self.repository.get(UUID(session_id), self.user_id)

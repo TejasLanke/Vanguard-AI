@@ -21,7 +21,7 @@ export function logout(): void { if (typeof window !== "undefined") window.local
 export async function getCurrentUser(): Promise<AuthResult["user"]> { return requestData("/api/auth/me"); }
 
 export async function sendChat(message: string, conversationId?: string): Promise<ChatResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/chat`, { method: "POST", headers: headers(), body: JSON.stringify({ message, conversation_id: conversationId, connection: "elastic" }) });
+  const response = await fetch(`${API_BASE_URL}/api/chat`, { method: "POST", headers: headers(), body: JSON.stringify({ message, ...(conversationId ? { conversation_id: conversationId } : {}), connection: "elastic" }) });
   handleUnauthorized(response);
   const envelope = await response.json() as ApiEnvelope<ChatResponse>;
   if (!response.ok || !envelope.success) throw new Error(envelope.error?.message ?? envelope.message ?? "The investigation request failed.");
@@ -56,3 +56,5 @@ export async function createReport(sessionId: string, title = "SOC Investigation
 export async function getReport(reportId: string): Promise<ReportDocument> { return requestData(`/api/report/${reportId}`); }
 export async function listSessions(): Promise<SessionSummary[]> { return requestData("/api/session"); }
 export async function getSession(sessionId: string): Promise<InvestigationSession> { return requestData(`/api/session/${sessionId}`); }
+export async function renameSession(sessionId: string, title: string): Promise<SessionSummary> { return requestData(`/api/session/${sessionId}`, { method: "PATCH", body: JSON.stringify({ title }) }); }
+export async function deleteSession(sessionId: string): Promise<void> { await requestData(`/api/session/${sessionId}`, { method: "DELETE" }); }

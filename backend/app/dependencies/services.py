@@ -110,7 +110,7 @@ async def get_chat_service(
     agent = GeminiAgent(gemini_client, registry)
     context = request.app.state.context_manager
     return ChatService(
-        ConversationOrchestrator(agent, context), PersistentSessionService(db, user.id)
+        ConversationOrchestrator(agent, context), PersistentSessionService(db, user.id), ChartBuilder()
     )
 
 

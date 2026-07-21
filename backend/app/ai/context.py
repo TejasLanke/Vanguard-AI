@@ -49,3 +49,8 @@ class ContextManager:
             self._conversations[conversation_id] = conversation
         if not conversation.messages:
             conversation.messages.extend(messages[-12:])
+
+    def forget(self, conversation_id: str) -> None:
+        """Permanently discard a deleted investigation's in-memory context."""
+
+        self._conversations.pop(conversation_id, None)

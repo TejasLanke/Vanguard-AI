@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 from uuid import UUID
 
 from app.ai.models import ToolExecution
+from app.charts.models import ChartSpec
 
 
 class ChatRequest(BaseModel):
@@ -21,3 +22,4 @@ class ChatResponse(BaseModel):
     suggested_next_investigation: str | None = None
     tools_used: list[str] = Field(default_factory=list)
     tool_results: list[ToolExecution] = Field(default_factory=list)
+    charts: list[ChartSpec] = Field(default_factory=list)

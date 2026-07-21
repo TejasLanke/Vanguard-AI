@@ -108,8 +108,16 @@ class SessionRepository:
                 ],
             ]
         )
-        session.metadata_json = {"findings": findings, "statistics": statistics}
+        session.metadata_json = {
+            **({"title": session.metadata_json["title"]} if "title" in session.metadata_json else {}),
+            "findings": findings,
+            "statistics": statistics,
+        }
         session.updated_at = now
+
+    async def rename(self, session: InvestigationSession, title: str) -> None:
+        session.metadata_json = {**session.metadata_json, "title": title}
+        session.updated_at = datetime.now(UTC)
 
 
 class ReportRepository:
