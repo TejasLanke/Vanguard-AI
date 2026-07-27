@@ -27,13 +27,18 @@ class ReportService:
 
     async def create_report(self, payload: ReportRequest) -> ReportResponse:
         session = await self.sessions.get(payload.session_id)
-        document = self.generator.generate(session, payload)
-        await self.reports.create(
-            await self.reports_session(session.session_id),
-            document.title,
-            document.template,
-            document.model_dump(mode="json"),
-        )
+        document = await self.generator.generate(session, payload)
+        if payload.report_id:
+            await self.reports.update(
+                UUID(payload.report_id), self.user_id, document.title, document.template, document.model_dump(mode="json")
+            )
+        else:
+            await self.reports.create(
+                await self.reports_session(session.session_id),
+                document.title,
+                document.template,
+                document.model_dump(mode="json"),
+            )
         await self.db.commit()
         return ReportResponse(
             report_id=document.report_id,

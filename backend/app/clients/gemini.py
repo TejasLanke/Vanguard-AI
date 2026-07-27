@@ -57,6 +57,27 @@ class GeminiClient(BaseExternalClient):
                 "Gemini request failed.", code="gemini_error", status_code=502
             ) from exc
 
+    async def generate_text(self, prompt: str, system_instruction: str) -> str:
+        """Generate a text-only response without exposing investigation tools."""
+
+        config = types.GenerateContentConfig(
+            system_instruction=system_instruction,
+            temperature=self.temperature,
+            max_output_tokens=self.max_output_tokens,
+        )
+        try:
+            response = await self.client.aio.models.generate_content(
+                model=self.model_name,
+                contents=[prompt],
+                config=config,
+            )
+        except Exception as exc:
+            self.logger.exception("gemini_report_request_failed", extra={"model": self.model_name})
+            raise ExternalAPIException(
+                "Gemini request failed.", code="gemini_error", status_code=502
+            ) from exc
+        return response.text or ""
+
     @staticmethod
     def function_calls(response: types.GenerateContentResponse) -> list[types.FunctionCall]:
         """Extract function calls without depending on provider-specific orchestration."""

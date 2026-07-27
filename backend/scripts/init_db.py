@@ -29,6 +29,12 @@ async def main() -> None:
                 "default_connection_id uuid REFERENCES saved_connections(id) ON DELETE SET NULL"
             )
         )
+        await connection.execute(
+            text(
+                "ALTER TABLE user_settings ADD COLUMN IF NOT EXISTS "
+                "max_output_tokens integer NOT NULL DEFAULT 2048"
+            )
+        )
     await engine.dispose()
 
 

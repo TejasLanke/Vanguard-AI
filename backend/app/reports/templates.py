@@ -17,12 +17,10 @@ SOC_INVESTIGATION_TEMPLATE = ReportTemplate(
         "executive_summary",
         "scope",
         "timeline",
-        "findings",
         "evidence",
         "statistics",
         "charts",
         "analysis",
-        "recommendations",
         "appendix",
     ),
 )

@@ -14,6 +14,7 @@ class ReportRequest(BaseModel):
     title: str = Field(default="SOC Investigation Report", min_length=1, max_length=200)
     template: Literal["soc_investigation"] = "soc_investigation"
     export_format: Literal["html", "pdf"] = "html"
+    report_id: str | None = Field(default=None, max_length=128)
 
 
 class ReportDocument(BaseModel):
@@ -25,12 +26,10 @@ class ReportDocument(BaseModel):
     executive_summary: str
     investigation_scope: str
     timeline: list[TimelineEvent] = Field(default_factory=list)
-    findings: list[str] = Field(default_factory=list)
     evidence: list[dict[str, object]] = Field(default_factory=list)
     statistics: dict[str, object] = Field(default_factory=dict)
     charts: list[ChartSpec] = Field(default_factory=list)
     ai_analysis: str
-    recommendations: list[str] = Field(default_factory=list)
     appendix: dict[str, object] = Field(default_factory=dict)
 
 

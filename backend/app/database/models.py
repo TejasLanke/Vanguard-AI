@@ -108,6 +108,7 @@ class UserSettings(Base):
     timezone: Mapped[str] = mapped_column(String(64), default="UTC")
     model_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
     temperature: Mapped[float | None] = mapped_column(nullable=True)
+    max_output_tokens: Mapped[int] = mapped_column(default=2048)
     display_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     gemini_api_key_ciphertext: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     user: Mapped[User] = relationship(back_populates="settings", lazy="selectin")

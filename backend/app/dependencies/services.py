@@ -90,7 +90,7 @@ async def get_chat_service(
         decrypt_secret(user_settings.gemini_api_key_ciphertext),
         user_settings.model_name or "gemini-3.5-flash",
         user_settings.temperature if user_settings.temperature is not None else 0.1,
-        settings.max_output_tokens,
+        user_settings.max_output_tokens,
         settings.request_timeout,
     )
     registry = ToolRegistry(ElasticService(client), SchemaService(client, request.app.state.schema_cache))
@@ -101,12 +101,23 @@ async def get_chat_service(
     )
 
 
-def get_report_service(
+async def get_report_service(
     db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)
 ) -> ReportService:
     """Provide report dependencies backed by PostgreSQL repositories."""
 
-    return ReportService(db, user.id, ReportGenerator(ChartBuilder()), ReportExporter())
+    settings = get_settings()
+    user_settings = await SettingsRepository(db).get(user.id)
+    if user_settings is None or not user_settings.gemini_api_key_ciphertext:
+        raise ConfigurationException("Configure a Gemini API key in the app settings.")
+    gemini_client = GeminiClient(
+        decrypt_secret(user_settings.gemini_api_key_ciphertext),
+        user_settings.model_name or "gemini-3.5-flash",
+        user_settings.temperature if user_settings.temperature is not None else 0.1,
+        user_settings.max_output_tokens,
+        settings.request_timeout,
+    )
+    return ReportService(db, user.id, ReportGenerator(ChartBuilder(), gemini_client), ReportExporter())
 
 
 def get_settings_service(

@@ -69,6 +69,7 @@ class PersistentSettingsService:
             timezone=value.timezone,
             model_name=value.model_name,
             temperature=value.temperature,
+            max_output_tokens=value.max_output_tokens,
             display_name=value.display_name,
             has_gemini_api_key=bool(value.gemini_api_key_ciphertext),
             status="persisted",

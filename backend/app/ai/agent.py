@@ -39,7 +39,7 @@ class GeminiAgent:
         ]
         used_tools: list[str] = []
         tool_results: list[ToolExecution] = []
-        for _ in range(5):
+        for _ in range(8):
             response = await self.provider.generate(
                 provider_contents, build_system_prompt(), self.tools.declarations()
             )

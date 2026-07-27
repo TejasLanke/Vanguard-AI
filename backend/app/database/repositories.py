@@ -147,6 +147,21 @@ class ReportRepository:
         await self.db.flush()
         return report
 
+    async def update(
+        self, report_id: UUID, user_id: UUID, title: str, template: str, document: dict[str, object]
+    ) -> Report:
+        report = await self.get(report_id, user_id)
+        if report is None:
+            from app.core.exceptions import NotFoundException
+
+            raise NotFoundException("Report was not found.")
+        report.title = title
+        report.template = template
+        report.document = document
+        report.created_at = datetime.now(UTC)
+        await self.db.flush()
+        return report
+
     async def add_export(self, report_id: UUID, export_format: str) -> None:
         self.db.add(
             ReportExport(

@@ -15,9 +15,6 @@ class Settings(BaseSettings):
     app_version: str = Field(default="0.1.0", validation_alias="APP_VERSION")
     environment: str = Field(default="development", validation_alias="ENVIRONMENT")
     log_level: str = Field(default="INFO", validation_alias="LOG_LEVEL")
-    max_output_tokens: int = Field(
-        default=2048, gt=0, le=8192, validation_alias="MAX_OUTPUT_TOKENS"
-    )
     request_timeout: float = Field(default=10.0, gt=0, validation_alias="REQUEST_TIMEOUT")
     verify_ssl: bool = Field(default=True, validation_alias="VERIFY_SSL")
     cors_origins: Annotated[list[str], NoDecode] = Field(

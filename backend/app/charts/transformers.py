@@ -60,15 +60,4 @@ def build_chart_specs(tool_results: list[ToolExecution]) -> list[ChartSpec]:
                     source_tool=execution.name,
                 )
             )
-    if not specs:
-        specs.append(
-            ChartSpec(
-                chart_id=str(uuid4()),
-                title="Geographic Distribution",
-                chart_type="placeholder",
-                source_tool="structured-results",
-                available=False,
-                note="No geographic aggregation was returned by the investigation.",
-            )
-        )
     return specs
